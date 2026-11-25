@@ -5,7 +5,7 @@ C11, depending only on the standard C libraries (POSIX libc) and libtam
 (https://github.com/greenermoose/libtam).
 
 tam-ring is designed to supply valid OAuth2 access tokens (XOAUTH2 /
-OAUTHBEARER) to terminal mail and CLI tools -- such as tam-mail, mbsync
+OAUTHBEARER) to terminal mail and CLI tools -- such as tam-clif, mbsync
 (isync), msmtp, and neomutt -- without a heavyweight language runtime
 (Haskell/Rust/Python) or mandatory background daemon.
 
@@ -56,7 +56,7 @@ INTEGRATION EXAMPLES (PLANNED)
 
   mbsync (.mbsyncrc):       PassCmd "tam-ring access user@example.com"
   msmtp (msmtprc):          passwordeval "tam-ring access user@example.com"
-  tam-mail (accounts.ini):  oauth_cmd = tam-ring access user@example.com
+  tam-clif (accounts.ini):  oauth_cmd = tam-ring access user@example.com
 
 
 PLANNED CONFIGURATION & PATHS

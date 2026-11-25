@@ -3,7 +3,7 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-11-20, with W1
+Updated: 2026-11-25, with W2
 
 
 STATE
@@ -13,7 +13,8 @@ STATE
   pizauth live in ideas/ and arch/, and ROADMAP.md lays out Phases 0
   through 5 (v0.1.0 to v1.0.0).
 
-  Follows the tam-idol 0.2.0 standard (W1).
+  Follows the tam-idol 0.2.0 standard (W1). References to the renamed
+  tam-clif repository were updated (W2).
 
 
 NEXT

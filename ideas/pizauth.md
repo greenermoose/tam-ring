@@ -51,7 +51,7 @@
 ### 2. Configuration Syntax
 - **pizauth:** Uses a custom nginx-like `pizauth.conf`.
 - **tam-ring:** Uses `tam_ini` (`tam-ring.ini`) to stay uniform with
-  `tam-mail`, `tam-data`, and `libtam`.
+  `tam-clif`, `tam-data`, and `libtam`.
 
 ---
 

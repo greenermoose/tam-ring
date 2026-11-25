@@ -18,7 +18,7 @@ features**:
 
 | Idea | Origin | How `tam-ring` Uses It |
 | :--- | :--- | :--- |
-| On-demand `authorize` / `access` / `renew` / `show` CLI | `oama` | Primary UX; called directly by `PassCmd` / `passwordeval` / `tam-mail` |
+| On-demand `authorize` / `access` / `renew` / `show` CLI | `oama` | Primary UX; called directly by `PassCmd` / `passwordeval` / `tam-clif` |
 | PKCE (`S256`) + random `state` CSRF + ephemeral `localhost` redirect | `oama` | Built with `tam_sha256` and POSIX loopback sockets |
 | Device Code Flow (RFC 8628) | `oama` | `--device` flag for headless / Linux VT / SSH workflows |
 | Encrypted disk backends (`gpg`, `age`, `secret-tool`) | `oama` | Delegated via `tam_exec` with `tam_fs_lock` + `tam_fs_write_atomic` |
