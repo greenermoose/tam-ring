@@ -1,7 +1,7 @@
 TAM-RING -- OAUTH2 CREDENTIAL MANAGER
 
 tam-ring is a minimal OAuth2 credential manager and token broker written in
-C11, depending only on the standard C libraries (POSIX libc) and libtam
+C17, depending only on the standard C libraries (POSIX libc) and libtam
 (https://github.com/greenermoose/libtam).
 
 tam-ring is designed to supply valid OAuth2 access tokens (XOAUTH2 /
@@ -16,7 +16,7 @@ implementation plan.
 
 DESIGN PHILOSOPHY
 
-- Pure C11 + libtam Only:
+- Pure C17 + libtam Only:
   Links statically against libtam.a (tam_str, tam_fs, tam_fs_tree,
   tam_path, tam_exec, tam_ini, tam_sha256). Fast 0-2 ms cold start and
   sub-megabyte RSS.
@@ -72,7 +72,7 @@ tam_xdg_path:
 
 BUILD PREREQUISITES (PLANNED)
 
-- C11 compiler (gcc or clang)
+- C17 compiler (gcc or clang)
 - POSIX libc (glibc or musl) and GNU Make
 - libtam (libtam.a)
 - Runtime tools: curl (HTTPS token exchange) and age/gpg/secret-tool

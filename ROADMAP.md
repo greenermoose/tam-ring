@@ -1,7 +1,7 @@
 # tam-ring Roadmap
 
 This document outlines the architectural plan and phased roadmap for `tam-ring`:
-a pure-C11, zero-runtime-bloat OAuth2 credential manager built on
+a pure-C17, zero-runtime-bloat OAuth2 credential manager built on
 [`libtam`](https://github.com/greenermoose/libtam).
 
 **Current status:** Initial repository setup. No implementation exists yet.
@@ -51,7 +51,7 @@ features**:
 **Goal:** Establish the build system, sanitizer harness, and INI configuration
 model.
 
-- `Makefile` with strict C11 flags (`-std=c11 -Wall -Wextra -Werror`) and
+- `Makefile` with strict C17 flags (`-std=c17 -Wall -Wextra -Werror`) and
   `make test` under ASan/UBSan.
 - `tam-ring.ini` parser using `tam_ini` and `tam_xdg_path`:
   - `[storage]` backend selection (`age`, `gpg`, `secret-tool`, or `plain` for
@@ -76,7 +76,7 @@ over HTTPS via `curl`.
 - `tam_exec` wrapper around `curl` (strict timeouts, TLS verification enabled,
   secrets passed via stdin/`--config -` rather than argv so they never leak in
   `ps`).
-- Minimal, strict JSON token-response parser in C11 (extracting `access_token`,
+- Minimal, strict JSON token-response parser in C17 (extracting `access_token`,
   `refresh_token`, `expires_in`, `token_type`, `error`, `error_description`).
 
 ## Phase 2: Interactive Authorization & PKCE (v0.3.0)
