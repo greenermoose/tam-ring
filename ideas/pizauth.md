@@ -63,5 +63,5 @@
 - **Unencrypted RAM-Only Default Requiring Manual `dump`/`restore`:**
   For an on-demand CLI, encrypted-at-rest persistence (`age`/`gpg`) with
   `tam_fs_lock` is simpler and survives reboots automatically.
-- **Rust Toolchain & Crate Dependency Tree:** Avoided in favor of C11 +
+- **Rust Toolchain & Crate Dependency Tree:** Avoided in favor of C17 +
   `libtam.a`.

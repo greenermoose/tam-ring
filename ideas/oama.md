@@ -47,7 +47,7 @@
 ### 1. Implementation Stack & External Tooling
 - **oama:** Compiled Haskell binary linking GHC runtime, HTTP/TLS libraries,
   YAML parser, and optional FFI `libsecret`.
-- **tam-ring:** Pure C11 + `libtam.a` (`tam_ini`, `tam_exec`, `tam_fs_lock`,
+- **tam-ring:** Pure C17 + `libtam.a` (`tam_ini`, `tam_exec`, `tam_fs_lock`,
   `tam_fs_write_atomic`, `tam_sha256`), delegating HTTPS token exchange to
   `curl` and encrypted persistence to `age`, `gpg`, or `secret-tool` via
   `tam_exec`.
@@ -62,7 +62,7 @@
 ## Ideas We Avoid
 
 - **Haskell / GHC Runtime Dependency:** Heavy build toolchain and large
-  runtime footprint are incompatible with Tamlinux's C11 + `libtam` stack.
+  runtime footprint are incompatible with Tamlinux's C17 + `libtam` stack.
 - **Linking `libsecret` / D-Bus Directly:** Calling `secret-tool` (or
   `age`/`gpg`) via `tam_exec` avoids pulling D-Bus/GLib headers and shared
   libraries into the binary.

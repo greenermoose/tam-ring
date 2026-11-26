@@ -51,7 +51,7 @@ HOW DEEP THESE NOTES GO
 
 IN THIS REPOSITORY
 
-  Reference projects evaluated under the Tamlinux philosophy (pure C11,
+  Reference projects evaluated under the Tamlinux philosophy (pure C17,
   minimal dependencies, libtam-only linkage, and first-class Linux
   virtual console support):
 

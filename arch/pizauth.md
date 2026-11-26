@@ -1,6 +1,6 @@
 # `pizauth` Architecture & `tam-ring` Adaptation Notes
 
-`tam-ring` is currently in pre-`v0.1.0` planning (`ROADMAP.md`), with no C source files yet, and no `pizauth` Rust source tree is present locally. This document summarizes the architectural mechanisms documented in `ideas/pizauth.md` alongside `tam-ring`'s planned C11/`libtam` design in `ROADMAP.md`.
+`tam-ring` is currently in pre-`v0.1.0` planning (`ROADMAP.md`), with no C source files yet, and no `pizauth` Rust source tree is present locally. This document summarizes the architectural mechanisms documented in `ideas/pizauth.md` alongside `tam-ring`'s planned C17/`libtam` design in `ROADMAP.md`.
 
 ---
 
