@@ -1,134 +1,76 @@
-# tam-ring Roadmap
+# tam-ring roadmap
 
-This document outlines the architectural plan and phased roadmap for `tam-ring`:
-a pure-C17, zero-runtime-bloat OAuth2 credential manager built on
-[`libtam`](https://github.com/greenermoose/libtam).
+`tam-ring` is Tamlinux's pure-C17, on-demand OAuth2 credential manager
+built on `libtam`, combining `oama`'s zero-daemon CLI model with
+`pizauth`'s operational controls.
 
-**Current status:** Initial repository setup. No implementation exists yet.
+- **Current version:** `0.0.0` (branch `dev`; planning only, no code yet)
+- **Progress:** 0 of 6 phases done (P1 next)
+- **Versioning:** Semantic versioning; pre-1.0 minor versions mark
+  phases, culminating in `1.0.0` for security audit and hardening.
 
----
+## Phase summary
 
-## Architectural Synthesis: `oama` + `pizauth`
+| Phase | Versions | Goal | Plan | Status |
+| --- | --- | --- | --- | --- |
+| **P1** | 0.1.0 | Build/sanitizer harness, `tam_ini` config, XDG paths, `printenv` | [P1-foundation.md](plans/P1-foundation.md) | Planned |
+| **P2** | 0.2.0 | `curl` HTTPS token client, JSON parser, `age`/`gpg` encrypted store (MVP) | [P2-token-store-mvp.md](plans/P2-token-store-mvp.md) | Planned |
+| **P3** | 0.3.0 | Interactive `authorize` flow: PKCE (`tam_sha256`), `state`, loopback HTTP listener | [P3-authorize-and-pkce.md](plans/P3-authorize-and-pkce.md) | Planned |
+| **P4** | 0.4.0 | `access` & `renew`, `refresh_before_expiry`, `tam_fs_lock`, provider presets | [P4-access-and-renewal.md](plans/P4-access-and-renewal.md) | Planned |
+| **P5** | 0.5.0 | Device Code Flow (RFC 8628), `client_*_cmd`, `secret-tool`, `show --json` | [P5-device-flow-and-keyring.md](plans/P5-device-flow-and-keyring.md) | Planned |
+| **P6** | 1.0.0 | Lifecycle hooks, `dump`/`restore`, `explicit_bzero`, security audit & hardening | [P6-hardening.md](plans/P6-hardening.md) | Planned |
 
-`tam-ring` follows **`oama`'s on-demand CLI model** as its core architecture
-because it fits Tamlinux's zero-daemon, minimal-footprint philosophy: no
-long-lived background process is required just to check mail. At the same time,
-`tam-ring` selectively incorporates **`pizauth`'s strongest operational
-features**:
+## Decided
 
-| Idea | Origin | How `tam-ring` Uses It |
-| :--- | :--- | :--- |
-| On-demand `authorize` / `access` / `renew` / `show` CLI | `oama` | Primary UX; called directly by `PassCmd` / `passwordeval` / `tam-clif` |
-| PKCE (`S256`) + random `state` CSRF + ephemeral `localhost` redirect | `oama` | Built with `tam_sha256` and POSIX loopback sockets |
-| Device Code Flow (RFC 8628) | `oama` | `--device` flag for headless / Linux VT / SSH workflows |
-| Encrypted disk backends (`gpg`, `age`, `secret-tool`) | `oama` | Delegated via `tam_exec` with `tam_fs_lock` + `tam_fs_write_atomic` |
-| `client_id_cmd` / `client_secret_cmd` | `oama` | Pull OAuth client credentials from external password stores |
-| `http_listen` fixed IP:port directive | `pizauth` | Supports remote auth over `ssh -L` tunnels when ephemeral ports aren't usable |
-| `refresh_before_expiry` lead window | `pizauth` | Proactive refresh when remaining TTL drops below threshold (default e.g. 90s) |
-| `auth_notify_cmd` & `token_event_cmd` hooks | `pizauth` | Run user commands when re-auth is needed or tokens change |
-| `dump` / `restore` state serialization | `pizauth` | Composable stdout/stdin state export for custom pipelines |
-| Machine-readable `--json` status output | `pizauth` | Versioned JSON via `tam_str_cat_json` for scripts and status bars |
+- **On-demand CLI (no daemon):** follows `oama`'s model (`authorize`,
+  `access`, `renew`, `show`) called directly by `PassCmd`/`tam-clif`.
+- **Pure C17 + `libtam` only:** never link OpenSSL, libcurl, GnuPG, or
+  libsecret; delegate HTTPS to `curl` and encryption to `age`/`gpg`/
+  `secret-tool` via `tam_exec` with secrets passed via stdin (never argv).
+- **Operational features from `pizauth`:** `http_listen` for `ssh -L`,
+  `refresh_before_expiry`, `auth_notify_cmd`/`token_event_cmd`,
+  `dump`/`restore`, and `--json` status output.
 
----
+## Phases and milestones
 
-## Release Versioning Plan
+### Phase P1: Foundation and configuration (0.1.0) — [P1-foundation.md](plans/P1-foundation.md)
 
-`tam-ring` follows [Semantic Versioning (SemVer 2.0.0)](https://semver.org/):
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.1.0** | Repo skeleton, C17 Makefile, ASan/UBSan tests, `tam_ini` config, XDG paths, `printenv` | Planned |
 
-| Version | Phase | Milestone Scope | Status |
-| :--- | :--- | :--- | :--- |
-| **`v0.1.0`** | **Phase 0** | Repo skeleton, Makefile, ASan/UBSan tests, `tam_ini` config, XDG paths, `printenv` | Planned |
-| **`v0.2.0`** | **Phase 1** | `curl` HTTPS token client, minimal JSON extractor, `age`/`gpg` encrypted store (**MVP**) | Planned |
-| **`v0.3.0`** | **Phase 2** | `authorize` flow: PKCE (`tam_sha256`), `state`, local HTTP callback listener, `http_listen` | Planned |
-| **`v0.4.0`** | **Phase 3** | `access` & `renew`, `refresh_before_expiry`, `tam_fs_lock` concurrency, provider presets | Planned |
-| **`v0.5.0`** | **Phase 4** | Device Code Flow (RFC 8628), `client_*_cmd`, `secret-tool` backend, `show --json` | Planned |
-| **`v1.0.0`** | **Phase 5** | `auth_notify_cmd` / `token_event_cmd`, `dump`/`restore`, security audit & hardening | Planned |
+### Phase P2: Token store and HTTPS exchange MVP (0.2.0) — [P2-token-store-mvp.md](plans/P2-token-store-mvp.md)
 
----
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.2.0** | Locked/atomic `0600` encrypted store (`age`/`gpg`), `curl` token client, strict JSON parser | Planned |
 
-## Phase 0: Foundation & Configuration (v0.1.0)
+### Phase P3: Interactive authorization and PKCE (0.3.0) — [P3-authorize-and-pkce.md](plans/P3-authorize-and-pkce.md)
 
-**Goal:** Establish the build system, sanitizer harness, and INI configuration
-model.
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.3.0** | PKCE (`S256`), CSRF `state`, single-shot loopback HTTP callback (`127.0.0.1` / `http_listen`) | Planned |
 
-- `Makefile` with strict C17 flags (`-std=c17 -Wall -Wextra -Werror`) and
-  `make test` under ASan/UBSan.
-- `tam-ring.ini` parser using `tam_ini` and `tam_xdg_path`:
-  - `[storage]` backend selection (`age`, `gpg`, `secret-tool`, or `plain` for
-    tests only with explicit opt-in)
-  - `[account.<name>]` sections (`provider`, `client_id`, `client_secret`,
-    `client_id_cmd`, `client_secret_cmd`, `scopes`, `tenant`, `http_listen`,
-    `refresh_before_expiry`)
-- `tam-ring printenv` to inspect resolved config/state paths and parsed
-  accounts (redacting secrets).
+### Phase P4: Transparent access, renewal, and presets (0.4.0) — [P4-access-and-renewal.md](plans/P4-access-and-renewal.md)
 
-## Phase 1: Token Store & HTTPS Exchange MVP (v0.2.0)
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.4.0** | `access` with `refresh_before_expiry` & `tam_fs_lock`, `renew`, `google`/`microsoft`/`custom` presets | Planned |
 
-**Goal:** Safely persist encrypted token records and exchange/refresh tokens
-over HTTPS via `curl`.
+### Phase P5: Device code flow, secret commands, and keyring (0.5.0) — [P5-device-flow-and-keyring.md](plans/P5-device-flow-and-keyring.md)
 
-- Encrypted state store in `$XDG_STATE_HOME/tamlinux/tam-ring/`:
-  - Exclusive file locking via `tam_fs_lock` so concurrent `mbsync` + `msmtp`
-    invocations never race on a refresh token rotation.
-  - Atomic updates via `tam_fs_write_atomic` with `0600` permissions.
-  - Pluggable encryption/decryption via `tam_exec` (`age`, `gpg`, or
-    `secret-tool`).
-- `tam_exec` wrapper around `curl` (strict timeouts, TLS verification enabled,
-  secrets passed via stdin/`--config -` rather than argv so they never leak in
-  `ps`).
-- Minimal, strict JSON token-response parser in C17 (extracting `access_token`,
-  `refresh_token`, `expires_in`, `token_type`, `error`, `error_description`).
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.5.0** | RFC 8628 `--device` flow, `client_id_cmd`/`client_secret_cmd`, `secret-tool`, `show --json` | Planned |
 
-## Phase 2: Interactive Authorization & PKCE (v0.3.0)
+### Phase P6: Hooks, dump/restore, and v1.0.0 hardening (1.0.0) — [P6-hardening.md](plans/P6-hardening.md)
 
-**Goal:** Complete end-to-end browser-based OAuth2 login.
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **1.0.0** | `auth_notify_cmd`/`token_event_cmd`, `dump`/`restore`, `explicit_bzero`, security audit & man page | Planned |
 
-- PKCE (`S256`) code verifier and challenge generation using `tam_sha256` and
-  `/dev/urandom` + URL-safe base64.
-- Cryptographic `state` parameter verification to prevent CSRF.
-- Lightweight single-shot POSIX loopback HTTP server (`127.0.0.1` ephemeral
-  port by default, or fixed `http_listen` address:port for `ssh -L` remote
-  authentication).
-- Clean HTML/text confirmation page on callback and automatic socket shutdown.
+## How a milestone is done
 
-## Phase 3: Transparent Access, Renewal & Provider Presets (v0.4.0)
-
-**Goal:** Make `tam-ring access <account>` rock-solid for daily mail sync.
-
-- `tam-ring access <account>`:
-  - Acquires `tam_fs_lock`, decrypts token record, checks `expires_at` against
-    `refresh_before_expiry` (default 90s).
-  - If valid, prints `access_token` to stdout and exits `0`.
-  - If expired/expiring, exchanges `refresh_token` via `curl`, atomically saves
-    the updated token record (preserving rotated refresh tokens), and prints the
-    new `access_token`.
-- `tam-ring renew <account>` to force an immediate refresh.
-- Built-in endpoint presets for `google` and `microsoft` (with `tenant` support)
-  plus `custom` OIDC endpoints (`auth_url`, `token_url`, `device_url`).
-
-## Phase 4: Device Code Flow, Secret Commands & Keyring (v0.5.0)
-
-**Goal:** Support headless/VT environments and external secret managers.
-
-- RFC 8628 Device Authorization Grant (`tam-ring authorize <account> --device`)
-  with polling interval and `slow_down` handling.
-- `client_id_cmd` and `client_secret_cmd` execution via `tam_exec` so no client
-  secrets need to be stored in `tam-ring.ini`.
-- FreeDesktop Secret Service backend via `secret-tool` (`tam_exec`).
-- `tam-ring show <account> [--json]` outputting versioned metadata via
-  `tam_str_cat_json` (never printing raw tokens unless explicitly requested).
-
-## Phase 5: Hooks, Dump/Restore & v1.0.0 Hardening (v1.0.0)
-
-**Goal:** Operational completeness, scriptability, and security hardening.
-
-- `pizauth`-inspired lifecycle hooks via `tam_exec`:
-  - `auth_notify_cmd` when a refresh token is missing/revoked and user
-    re-authorization is required (passing `TAM_RING_ACCOUNT` and
-    `TAM_RING_URL` in environment).
-  - `token_event_cmd` when tokens are acquired or refreshed.
-- `tam-ring dump` / `tam-ring restore` for portable, composable backup or
-  pipe-through-`age` workflows.
-- Explicit memory zeroing (`explicit_bzero`) on token/secret buffers,
-  comprehensive ASan/UBSan unit and mock-HTTP integration tests, and man-page
-  documentation.
+A milestone is done when its acceptance checks in the phase plan pass and
+Fred has tried the build. When a milestone lands, bump `VERSION`, update
+the phase plan's status, and update this roadmap in the same change.

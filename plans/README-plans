@@ -42,6 +42,9 @@ KEEPING PLANS CURRENT
 
 IN THIS REPOSITORY
 
-  No phase plans written yet. ROADMAP.md defines Phases 0 through 5
-  (v0.1.0 through v1.0.0); each phase gets a P<n>-<name>.md plan here
-  before implementation starts.
+  P1-foundation.md               0.1.0: build, config, printenv
+  P2-token-store-mvp.md          0.2.0: encrypted store, curl HTTPS MVP
+  P3-authorize-and-pkce.md       0.3.0: interactive authorize and PKCE
+  P4-access-and-renewal.md       0.4.0: access, renew, provider presets
+  P5-device-flow-and-keyring.md  0.5.0: device flow, keyring, --json
+  P6-hardening.md                1.0.0: hooks, dump/restore, hardening
