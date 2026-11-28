@@ -6,9 +6,11 @@ msmtp and neomutt. It is written in C17 with libtam
 (https://github.com/greenermoose/libtam), runs only when called, and
 needs no language runtime and no background daemon.
 
-Status: 0.1.0. The build, the tests and the configuration are in place;
-"tam-ring printenv" reads and checks tam-ring.ini and shows the result.
-Getting and refreshing tokens comes in 0.2.0 to 0.4.0 (ROADMAP.md).
+Status: 0.2.0. "tam-ring printenv" reads and checks tam-ring.ini and
+shows the result. Inside, the token store (gpg-encrypted, locked per
+account), the curl client and the token-response reader are built and
+tested; the commands that use them, authorize (0.3.0) and access and
+renew (0.4.0), come next (ROADMAP.md).
 
 Follows the tam-idol 1.5.0 standard.
 
@@ -20,7 +22,7 @@ DESIGN
   tam-ring refreshes the token if needed, prints it and exits.
 
   Nothing linked but libc and libtam. HTTPS goes through curl and
-  encryption through gpg, age or secret-tool, run as child programs
+  encryption through gpg (or secret-tool, later), run as child programs
   with secrets on stdin, never on the command line.
 
   A lock file instead of a daemon. pizauth
@@ -37,7 +39,9 @@ DESIGN
 BUILD AND TRY
 
   Needs a C17 compiler, GNU Make, pkg-config and libtam 0.15.0 or later
-  (installed with its pkg-config file, by default in $HOME/.local).
+  (installed with its pkg-config file, by default in $HOME/.local). At
+  run time it needs curl and gpg. make test uses a fake curl, and runs
+  gpg with a throwaway key in a temporary GNUPGHOME, never your keys.
 
     make
     make test
@@ -78,7 +82,11 @@ CONFIGURATION
       sandbox/tam-ring.ini shows every section; plans/P01-foundation.md
       lists every key and arch/data-structures.md the rules for each.
   $XDG_STATE_HOME/tamlinux/tam-ring/
-      the encrypted token files, from 0.2.0.
+      <account>.state, the gpg-encrypted tokens, and <account>.lock.
+
+  [storage] gpg_recipient names the gpg key the tokens are encrypted
+  to. gpg is the only backend for now; age is refused, because it
+  cannot decrypt unattended without an unprotected key.
 
   The file is checked strictly: an unknown or repeated key is an error.
   A client_secret written in the file needs the file closed to group and

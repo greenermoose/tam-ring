@@ -14,8 +14,8 @@ serialize refreshes, tam-ring uses a lock file
 ## C17 and libtam, nothing else linked
 
 The binary links libc dynamically and libtam statically; `make test`
-checks that. HTTPS goes through `curl` and encryption through `gpg`,
-`age` or `secret-tool`, each run as a child program. No TLS, crypto,
+checks that. HTTPS goes through `curl` and encryption through `gpg`
+or `secret-tool`, each run as a child program. No TLS, crypto,
 D-Bus or JSON library is linked.
 
 ## Secrets never on a command line

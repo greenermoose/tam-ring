@@ -57,7 +57,6 @@ struct parse_ctx {
 	char *err;
 	size_t errlen;
 	bool failed;
-	bool backend_set;
 };
 
 static void set_err(char *err, size_t errlen, const char *fmt, ...)
@@ -83,12 +82,8 @@ const char *ring_backend_name(enum ring_backend b)
 	switch (b) {
 	case RING_BACKEND_GPG:
 		return "gpg";
-	case RING_BACKEND_AGE:
-		return "age";
 	case RING_BACKEND_SECRET_TOOL:
 		return "secret-tool";
-	case RING_BACKEND_UNSET:
-		break;
 	}
 	return NULL;
 }
@@ -118,6 +113,7 @@ void ring_config_free(struct ring_config *cfg)
 		account_free(&cfg->accounts[i]);
 	free(cfg->accounts);
 	free(cfg->http_listen);
+	free(cfg->gpg_recipient);
 	ring_config_init(cfg);
 }
 
@@ -341,20 +337,27 @@ static int handler(void *user, const char *section, const char *name,
 		FAIL("'%s' is outside any [section]", name);
 
 	if (strcmp(section, "storage") == 0) {
+		if (strcmp(name, "gpg_recipient") == 0) {
+			const char *why = check_value(value, V_TEXT);
+			if (why)
+				FAIL("'gpg_recipient' in [storage] %s", why);
+			return set_string(ctx, &cfg->gpg_recipient, section, name,
+			                  value);
+		}
 		if (strcmp(name, "backend") != 0)
 			FAIL("unknown key '%s' in [storage]", name);
-		if (ctx->backend_set)
+		if (cfg->backend_set)
 			FAIL("'backend' is given twice in [storage]");
-		ctx->backend_set = true;
+		cfg->backend_set = true;
 		if (strcmp(value, "gpg") == 0)
 			cfg->backend = RING_BACKEND_GPG;
-		else if (strcmp(value, "age") == 0)
-			cfg->backend = RING_BACKEND_AGE;
 		else if (strcmp(value, "secret-tool") == 0)
 			cfg->backend = RING_BACKEND_SECRET_TOOL;
+		else if (strcmp(value, "age") == 0)
+			FAIL("'backend' age is not supported: it cannot decrypt "
+			     "unattended without an unprotected key; use gpg");
 		else
-			FAIL("'backend' in [storage] must be gpg, age or "
-			     "secret-tool");
+			FAIL("'backend' in [storage] must be gpg or secret-tool");
 		return 0;
 	}
 
@@ -411,7 +414,7 @@ int ring_config_parse(const char *text, struct ring_config *cfg,
                       char *err, size_t errlen)
 {
 	char msg[256] = "";
-	struct parse_ctx ctx = { cfg, msg, sizeof msg, false, false };
+	struct parse_ctx ctx = { cfg, msg, sizeof msg, false };
 
 	int line = tam_ini_parse_string(text, handler, &ctx);
 	if (line < 0) {

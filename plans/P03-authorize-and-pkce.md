@@ -24,6 +24,10 @@
     `login_hint` (left out with `--nohint`), printed for the user to
     open: on a text console it is copied to another device.
   - A plain callback page saying the window can be closed.
+  - The code exchange through the P02 pieces (curl, the reader, the
+    record, the store under the account lock), and `client_id_cmd` and
+    `client_secret_cmd` run through `tam_exec` with a deadline: the
+    exchange needs them, so they move here from P05 (2026-11-28).
 
 ## Acceptance
 

@@ -4,9 +4,9 @@
 built on `libtam`, combining `oama`'s zero-daemon CLI model with
 `pizauth`'s operational controls.
 
-- **Current version:** `0.1.0` (branch `dev`)
-- **Progress:** 1 of 6 phases done (PH01). PH02, the token store, is
-  next.
+- **Current version:** `0.2.0` (branch `dev`)
+- **Progress:** 1 of 6 phases done (PH01). PH02 (0.2.0, the token store)
+  is built and waits for Fred to try it; PH03 is next.
 - **Versioning:** Semantic versioning; pre-1.0 minor versions mark
   phases, culminating in `1.0.0` for security audit and hardening.
 
@@ -15,10 +15,10 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 | Phase | Versions | Goal | Plan | Status |
 | --- | --- | --- | --- | --- |
 | **PH01** | 0.1.0 | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Done (2026-11-28) |
-| **PH02** | 0.2.0 | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | Planned |
+| **PH02** | 0.2.0 | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | In progress |
 | **PH03** | 0.3.0 | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
 | **PH04** | 0.4.0 | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
-| **PH05** | 0.5.0 | Device code flow (RFC 8628), `client_*_cmd`, `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
+| **PH05** | 0.5.0 | Device code flow (RFC 8628), `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
 | **PH06** | 1.0.0 | Hooks with deadlines, `dump`/`restore`, wiping audit, security review, man page | [P06-hardening.md](plans/P06-hardening.md) | Planned |
 
 ## Decided
@@ -26,11 +26,14 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 - **On-demand CLI (no daemon):** follows `oama`'s model (`authorize`,
   `access`, `renew`, `show`) called directly by `PassCmd`/`tam-clif`.
 - **Pure C17 + `libtam` only:** never link OpenSSL, libcurl, GnuPG, or
-  libsecret; delegate HTTPS to `curl` and encryption to `age`/`gpg`/
+  libsecret; delegate HTTPS to `curl` and encryption to `gpg`/
   `secret-tool` via `tam_exec` with secrets passed via stdin (never argv).
 - **Operational features from `pizauth`:** `http_listen` for `ssh -L`,
   `refresh_before_expiry`, `auth_notify_cmd`/`token_event_cmd`,
   `dump`/`restore`, and `--json` status output.
+- **gpg is the default backend; no age (2026-11-28):** gpg decrypts
+  unattended through gpg-agent with the key still protected; age cannot
+  without an unprotected key (`plans/P02-token-store-mvp.md`).
 - **Browser login before device login (2026-11-28):** PH03's browser
   flow comes before PH05's device flow, because Gmail needs the browser
   flow (`plans/P05-device-flow-and-keyring.md`).
@@ -47,13 +50,13 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.2.0** | `<account>.lock` plus atomic `0600` state, `gpg`/`age` via `tam_exec`, `curl` via `--config -`, fake-curl tests | Planned |
+| **0.2.0** | `<account>.lock` plus atomic `0600` state, `gpg` via `tam_exec`, `curl` via `--config -`, strict JSON reader, fake-curl tests | In progress |
 
 ### Phase PH03: Interactive authorization and PKCE (0.3.0) — [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.3.0** | PKCE `S256`, constant-time `state` check, loopback or `http_listen` callback with a deadline, `--nohint` | Planned |
+| **0.3.0** | PKCE `S256`, constant-time `state` check, loopback or `http_listen` callback with a deadline, `--nohint`, code exchange into the store, `client_*_cmd` | Planned |
 
 ### Phase PH04: Transparent access, renewal, and presets (0.4.0) — [P04-access-and-renewal.md](plans/P04-access-and-renewal.md)
 
@@ -65,7 +68,7 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.5.0** | `--device` flow, `client_id_cmd`/`client_secret_cmd`, `secret-tool`, versioned `show --json` | Planned |
+| **0.5.0** | `--device` flow, `secret-tool`, versioned `show --json` | Planned |
 
 ### Phase PH06: Hooks, dump/restore, and v1.0.0 hardening (1.0.0) — [P06-hardening.md](plans/P06-hardening.md)
 

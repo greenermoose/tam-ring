@@ -23,6 +23,7 @@ static const char *good =
 	"# a comment\n"
 	"[storage]\n"
 	"backend = gpg\n"
+	"gpg_recipient = Some One <one@example.com>\n"
 	"\n"
 	"[general]\n"
 	"refresh_before_expiry = 2m\n"
@@ -51,7 +52,9 @@ static void test_good(void)
 	CHECK(ring_config_parse(good, &cfg, err, sizeof err) == 0);
 	if (err[0])
 		fprintf(stderr, "unexpected error: %s\n", err);
-	CHECK(cfg.backend == RING_BACKEND_GPG);
+	CHECK(cfg.backend == RING_BACKEND_GPG && cfg.backend_set);
+	CHECK(cfg.gpg_recipient &&
+	      strcmp(cfg.gpg_recipient, "Some One <one@example.com>") == 0);
 	CHECK(cfg.refresh_before_expiry == 120);
 	CHECK(cfg.http_listen && strcmp(cfg.http_listen, "127.0.0.1:8765") == 0);
 	CHECK(cfg.n_accounts == 2);
@@ -94,7 +97,7 @@ static void test_defaults(void)
 	char err[256];
 	ring_config_init(&cfg);
 	CHECK(ring_config_parse("", &cfg, err, sizeof err) == 0);
-	CHECK(cfg.backend == RING_BACKEND_UNSET);
+	CHECK(cfg.backend == RING_BACKEND_GPG && !cfg.backend_set);
 	CHECK(cfg.refresh_before_expiry == RING_REFRESH_DEFAULT);
 	CHECK(!cfg.refresh_set);
 	CHECK(cfg.n_accounts == 0);
@@ -129,8 +132,11 @@ static void test_refusals(void)
 	refused("key = 1\n", "outside any [section]");
 	refused("[nope]\nkey = 1\n", "unknown section [nope]");
 	refused("[general]\ncolour = blue\n", "unknown key 'colour'");
-	refused("[storage]\nbackend = rot13\n", "must be gpg, age or");
-	refused("[storage]\nbackend = gpg\nbackend = age\n", "given twice");
+	refused("[storage]\nbackend = rot13\n", "must be gpg or secret-tool");
+	refused("[storage]\nbackend = age\n", "age is not supported");
+	refused("[storage]\nbackend = gpg\nbackend = gpg\n", "given twice");
+	refused("[storage]\ngpg_recipient = a\ngpg_recipient = b\n",
+	        "given twice");
 	refused("[general]\nrefresh_before_expiry = soon\n", "must be seconds");
 	refused("[general]\nrefresh_before_expiry = 2d\n", "must be seconds");
 	refused("[general]\nrefresh_before_expiry = 25h\n", "up to one day");

@@ -90,5 +90,7 @@ IN THIS REPOSITORY
   Index (one line per bug: its file name and title; read the record for
   its status, which the index does not repeat):
 
-    B1-tam-ini-copy-not-wiped.md   libtam's INI parser leaves a copy
-                                   of client_secret in freed memory
+    B1-tam-ini-copy-not-wiped.md     libtam's INI parser leaves a copy
+                                     of client_secret in freed memory
+    B2-tam-exec-output-not-wiped.md  libtam's tam_exec leaves copies of
+                                     decrypted tokens in freed memory

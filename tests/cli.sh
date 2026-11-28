@@ -50,6 +50,8 @@ has out "config = $cfg"
 has out "config_found = no"
 has out "state_dir = $t/state/tamlinux/tam-ring"
 has out "refresh_before_expiry = 90s (default)"
+has out "backend = gpg (default)"
+has out "gpg_recipient = (not set)"
 [ ! -e "$t/state" ] || fail "printenv created the state directory"
 [ ! -e "$t/config" ] || fail "printenv created the config directory"
 
@@ -70,6 +72,7 @@ run 0 printenv
 has out "config_found = yes"
 has out "[account.work]"
 has out "client_secret = (set, hidden)"
+has out "state = none yet"
 lacks out "SEKRIT"
 
 # The same file open to others: refused, and the secret is not repeated.

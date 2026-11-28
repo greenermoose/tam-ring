@@ -3,6 +3,7 @@
  * tam-ring printenv: show resolved paths and settings, secrets hidden.
  */
 #include "printenv.h"
+#include "store.h"
 
 static void kv(FILE *out, const char *key, const char *value)
 {
@@ -20,9 +21,11 @@ void ring_printenv(FILE *out, const struct ring_env *env,
 	fprintf(out, "state_dir = %s\n",
 	        env->state_dir ? env->state_dir : "(unknown)");
 
-	const char *backend = ring_backend_name(cfg->backend);
-	fprintf(out, "\n[storage]\nbackend = %s\n",
-	        backend ? backend : "(not set)");
+	fprintf(out, "\n[storage]\nbackend = %s%s\n",
+	        ring_backend_name(cfg->backend),
+	        cfg->backend_set ? "" : " (default)");
+	fprintf(out, "gpg_recipient = %s\n",
+	        cfg->gpg_recipient ? cfg->gpg_recipient : "(not set)");
 
 	fprintf(out, "\n[general]\nrefresh_before_expiry = %lds%s\n",
 	        cfg->refresh_before_expiry,
@@ -46,5 +49,8 @@ void ring_printenv(FILE *out, const struct ring_env *env,
 		fprintf(out, "refresh_before_expiry = %lds%s\n",
 		        ring_account_refresh(cfg, a),
 		        a->refresh_before_expiry >= 0 ? "" : " (from [general])");
+		fprintf(out, "state = %s\n",
+		        env->state_dir && ring_store_has(env->state_dir, a->name)
+		            ? "stored" : "none yet");
 	}
 }

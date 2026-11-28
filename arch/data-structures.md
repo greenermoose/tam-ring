@@ -1,6 +1,6 @@
 # Data structures
 
-As built in 0.1.0. `src/config.h` is the source of truth.
+As built in 0.2.0. The headers in `src/` are the source of truth.
 
 ## The modules
 
@@ -8,12 +8,22 @@ As built in 0.1.0. `src/config.h` is the source of truth.
     src/config.c     reading and checking tam-ring.ini
     src/printenv.c   printing a config with secrets hidden
     src/secret.c     ring_wipe and ring_secret_free
+    src/json.c       the token-response reader
+    src/record.c     the stored record and the refresh merge rule
+    src/crypt.c      encryption backends (gpg)
+    src/store.c      the lock file and the encrypted state file
+    src/http.c       HTTPS form posts through curl
+
+No command uses the store, curl or the reader yet: `access` and `renew`
+(P04) and `authorize` (P03) will.
 
 ## struct ring_config
 
 One parsed `tam-ring.ini`.
 
-    backend                 enum: unset, gpg, age, secret-tool
+    backend                 enum: gpg (the default) or secret-tool
+    backend_set             whether [storage] gave it
+    gpg_recipient           the key state files are encrypted to
     refresh_before_expiry   seconds, default 90
     refresh_set             whether [general] gave it
     http_listen             "host:port" or NULL
@@ -27,7 +37,7 @@ everything, wiping `client_secret`, and leaves an empty config.
 One `[account.<name>]` section. Every string is NULL when not set.
 
     name                    letters, digits, @ . _ + -; up to 64; not
-                            starting with "." (it will name state files)
+                            starting with "." (it names state files)
     auth_uri, token_uri     https:// with a host and no #fragment
     client_id               or client_id_cmd: exactly one
     client_secret           or client_secret_cmd: at most one; secret
@@ -53,6 +63,76 @@ line. Checks that need the whole account (both endpoints present, one
 `client_id` form, not both secret forms) run after the parse and name the
 account.
 
+## struct ring_token_response
+
+What a token endpoint sent (`src/json.h`): `access_token`,
+`refresh_token`, `token_type`, `scope`, `error`, `error_description`,
+`expires_in` and `interval` (with flags for whether each number came).
+The reader checks the whole text as JSON: at most 64 KiB and 16 levels
+deep, no control characters or `\u0000` in strings, valid surrogate
+pairs, no repeated member it keeps. `expires_in` must be a whole number
+of seconds up to ten years, as a number or a string of digits. Members
+it does not keep are checked and skipped. Every string it builds is
+wiped before it is freed.
+
+## struct ring_token and the state file
+
+One account's tokens (`src/record.h`):
+
+    access_token, refresh_token    secrets
+    token_type                     always "Bearer"
+    scope                          what the provider granted
+    expires_at                     Unix time; 0 when no expiry was given
+    obtained_at                    Unix time of the response
+
+`ring_token_from_response` builds a new record from a response: it keeps
+the old `refresh_token` (and `scope`) when the response has none, and
+refuses an error response, a missing `access_token` or a token type
+other than Bearer.
+
+Before encryption the record is plain text, one `name=value` per line,
+first `tam-ring-state=1`. Parsing refuses an unknown or repeated name,
+a missing `access_token`, `expires_at` or `obtained_at`, and an unended
+line.
+
+## The store
+
+`struct ring_store` is a state directory and a `struct ring_crypt`.
+
+    <state>/<account>.lock    flock'd by tam_fs_lock; never replaced
+    <state>/<account>.state   the gpg-encrypted record, mode 0600
+
+`ring_store_open` makes the directory with mode 0700 and refuses one
+owned by someone else or open to group or others. `ring_store_lock`
+waits up to a deadline (20 seconds by default) and names the busy
+account when it gives up. `ring_store_read` and `ring_store_write` are
+called with the lock held; the write replaces the state file with
+`tam_fs_write_atomic`, so a crash leaves the old record or the new one.
+
+## struct ring_crypt
+
+Two functions and their settings: `encrypt` and `decrypt` take bytes and
+return a new buffer. The gpg backend runs `gpg --batch --quiet --no-tty
+--encrypt --recipient <gpg_recipient>` and `gpg --batch --quiet --no-tty
+--decrypt`, with the data on stdin and stdout and a 60 second deadline.
+The tests use their own cipher through the same struct.
+
+## ring_http_post_form
+
+Writes a curl config file into one buffer of exactly its size: `url`,
+one `data-urlencode = "name=value"` per field, and an `Accept` header,
+with `"` and `\` escaped and control characters refused. curl runs as
+`curl --disable --config - --silent --show-error --proto =https
+--proto-redir =https --max-time N --write-out "\n%{http_code}"` with that
+config on stdin. The result is one of:
+
+    RING_HTTP_OK          a response: its HTTP status and body
+    RING_HTTP_TRANSPORT   no response (network, TLS, timeout, status 000)
+    RING_HTTP_LOCAL       tam-ring's own failure (bad input, no curl)
+
+The body is copied out exactly and both buffers are wiped (B2 covers the
+copies libtam leaves).
+
 ## Paths
 
     config   tam_xdg_path(TAM_XDG_CONFIG, "tam-ring", "tam-ring.ini")
@@ -60,7 +140,8 @@ account.
     state    tam_xdg_path(TAM_XDG_STATE, "tam-ring", NULL)
              $XDG_STATE_HOME/tamlinux/tam-ring/
 
-Neither directory is created in 0.1.0.
+`printenv` creates neither; the store makes the state directory when a
+command first writes a record.
 
 ## Exit status
 

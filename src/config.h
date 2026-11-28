@@ -14,10 +14,10 @@
 #define RING_ACCOUNTS_MAX    256
 #define RING_NAME_MAX        64
 
+/* gpg is the default (decided 2026-11-28, plans/P02); secret-tool is
+ * accepted for P05. age is refused. */
 enum ring_backend {
-	RING_BACKEND_UNSET = 0,
-	RING_BACKEND_GPG,
-	RING_BACKEND_AGE,
+	RING_BACKEND_GPG = 0,
 	RING_BACKEND_SECRET_TOOL
 };
 
@@ -38,6 +38,8 @@ struct ring_account {
 
 struct ring_config {
 	enum ring_backend backend;
+	bool backend_set;             /* given in [storage] */
+	char *gpg_recipient;          /* key that state files are encrypted to */
 	long refresh_before_expiry;   /* seconds */
 	bool refresh_set;             /* given in [general] */
 	char *http_listen;

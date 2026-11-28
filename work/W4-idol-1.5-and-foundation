@@ -1,10 +1,10 @@
-W4 TAM-IDOL 1.5.0, IDEAS REVIEW AND THE 0.1.0 FOUNDATION
+W4 TAM-IDOL 1.5.0, IDEAS REVIEW, 0.1.0 AND THE 0.2.0 TOKEN STORE
 
 Date: 2026-11-28
 AI harness: Claude Code 2.1.332
 AI model: claude-opus-5-5
-Commits: a51341c, 9fbdbea, a1c52eb, 914731e, and the commit that
-  updates this record
+Commits: a51341c, 9fbdbea, a1c52eb, 914731e, e2132fa, and the commit
+  that updates this record
 
 GUIDANCE
 
@@ -14,6 +14,7 @@ GUIDANCE
   first work slice for tam-ring."
   Fred: "1 tried it 2 what do you suggest? Use gpg as the default
   storage backend? 3 you decide what makes the most sense"
+  Fred: "yes, start PH02"
 
 DONE
 
@@ -35,6 +36,12 @@ DONE
     Fred asked: browser login (PH03) before device login (PH05), since
     Google's device flow does not grant Gmail scopes. gpg recommended
     as the default backend in P02, waiting for Fred's yes.
+  - 0.2.0 (PH02): gpg backend (default; age refused), store with a
+    per-account lock file and atomic 0600 state, curl client (secrets on
+    stdin, --disable first), strict token-response reader, record and
+    merge rule, printenv state lines. Tests: a real gpg round trip with
+    a throwaway GNUPGHOME, fake curl, five processes updating one record
+    under the lock. client_*_cmd moved from P05 to P03, which needs them.
   - Checked: make, make test and make sanitize pass with -Werror;
     readelf shows only libc.so.6; 100 runs of --version or printenv take
     about 80 ms in all (under 1 ms each, fork and exec included).
@@ -44,9 +51,13 @@ FAILED
   - The first test run accepted http_listen = ::1:80 (an unbracketed
     IPv6 host); the check now requires [address]:port.
   - Memory use was not measured: /usr/bin/time is not installed.
+  - Building the curl config in a tam_str would have left copies of
+    secrets behind as it grew; it is now built in one exact buffer.
+    tam_exec has the same flaw for gpg and curl output (B2).
 
 HANDOFF
 
-  - Fred to confirm gpg as the default backend (P02).
-  - Then PH02, the token store: see WHATNOW.
-  - B1: libtam's INI parser keeps an unwiped copy of the config text.
+  - Fred to try 0.2.0 (make test, then printenv with gpg_recipient).
+  - Then PH03, authorize: see WHATNOW.
+  - B1, B2: libtam leaves unwiped copies of secrets; a libtam fix
+    waits for Fred's word.

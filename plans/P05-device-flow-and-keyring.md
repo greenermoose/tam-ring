@@ -15,9 +15,8 @@ credentials and tokens in external secret stores.
   - RFC 8628 device authorization (`tam-ring authorize <account>
     --device`): print the code and URL, poll at the given interval,
     slow down on `slow_down`, stop at `expires_in`.
-  - `client_id_cmd` and `client_secret_cmd` run through `tam_exec`, so
-    app credentials can stay out of `tam-ring.ini` (P01 already accepts
-    and checks the keys).
+  - (`client_id_cmd` and `client_secret_cmd` moved to P03, which is
+    the first to need them.)
   - A Secret Service backend through `secret-tool`, record on stdin.
   - `tam-ring show <account> [--json]`: expiry and state, tokens hidden,
     JSON with a format version field (`tam_str_cat_json`).

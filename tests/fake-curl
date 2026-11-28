@@ -1,0 +1,36 @@
+#!/bin/sh
+# A stand-in for curl, for tests/test_http.c (TAM_RING_CURL names it).
+#
+# It checks the command line tam-ring gives curl, saves the config that
+# arrives on stdin, and answers as curl with --write-out "\n%{http_code}"
+# would:
+#
+#   FAKE_CURL_LOG     file that receives the stdin config
+#   FAKE_CURL_BODY    file whose contents are the response body
+#   FAKE_CURL_STATUS  the HTTP status to report (default 200)
+#   FAKE_CURL_EXIT    exit like curl with this status, printing an error
+set -u
+if [ "${1:-}" != --disable ]; then
+	echo "fake-curl: --disable is not first" >&2
+	exit 90
+fi
+case " $* " in
+*" --proto =https "*) ;;
+*) echo "fake-curl: no --proto =https" >&2; exit 91 ;;
+esac
+case " $* " in
+*" --config - "*) ;;
+*) echo "fake-curl: no --config -" >&2; exit 92 ;;
+esac
+for a in "$@"; do
+	case $a in
+	*SECRET*) echo "fake-curl: a secret is on the command line" >&2; exit 93 ;;
+	esac
+done
+cat >"${FAKE_CURL_LOG:-/dev/null}"
+if [ "${FAKE_CURL_EXIT:-0}" != 0 ]; then
+	echo "curl: (6) Could not resolve host: example.invalid" >&2
+	exit "$FAKE_CURL_EXIT"
+fi
+[ -n "${FAKE_CURL_BODY:-}" ] && cat "$FAKE_CURL_BODY"
+printf '\n%s' "${FAKE_CURL_STATUS:-200}"

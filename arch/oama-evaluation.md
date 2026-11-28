@@ -44,7 +44,7 @@ and adds a lock file around it. See `pizauth-evaluation.md`, "The lock".
 
 - C17 and libtam, no runtime; an INI file read by `tam_ini` instead of
   YAML.
-- `gpg`, `age` and `secret-tool` run as child programs with secrets on
+- `gpg` and `secret-tool` run as child programs with secrets on
   stdin, never on the command line, as oama already does for gpg.
 - Configurable `refresh_before_expiry` (default 90 seconds) instead of
   the fixed 300.
