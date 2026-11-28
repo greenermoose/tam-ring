@@ -29,6 +29,11 @@ KEEPING IT TRUE
 
 IN THIS REPOSITORY
 
+  principles.md           the rules every change follows
+  data-structures.md      the config structures, paths and exit status
+                          as built
+  dependencies.md         libc, libtam, and the programs later versions
+                          run
   oama-evaluation.md      how oama stores, refreshes and authorizes, and
                           what tam-ring does differently
   pizauth-evaluation.md   how pizauth's daemon serializes refreshes, and

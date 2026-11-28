@@ -1,97 +1,112 @@
-TAM-RING -- OAUTH2 CREDENTIAL MANAGER
+TAM-RING - OAUTH2 CREDENTIAL MANAGER
 
-tam-ring is a minimal OAuth2 credential manager and token broker written in
-C17, depending only on the standard C libraries (POSIX libc) and libtam
-(https://github.com/greenermoose/libtam).
+tam-ring supplies OAuth2 access tokens (XOAUTH2 / OAUTHBEARER) to
+terminal mail and command-line tools such as tam-clif, mbsync (isync),
+msmtp and neomutt. It is written in C17 with libtam
+(https://github.com/greenermoose/libtam), runs only when called, and
+needs no language runtime and no background daemon.
 
-tam-ring is designed to supply valid OAuth2 access tokens (XOAUTH2 /
-OAUTHBEARER) to terminal mail and CLI tools -- such as tam-clif, mbsync
-(isync), msmtp, and neomutt -- without a heavyweight language runtime
-(Haskell/Rust/Python) or mandatory background daemon.
-
-Status: Planning & initial repository setup (pre-v0.1.0). No C source files
-have been written yet; see ROADMAP.md for the phased design and
-implementation plan.
-
-
-DESIGN PHILOSOPHY
-
-- Pure C17 + libtam Only:
-  Links statically against libtam.a (tam_str, tam_fs, tam_fs_tree,
-  tam_path, tam_exec, tam_ini, tam_sha256). Fast 0-2 ms cold start and
-  sub-megabyte RSS.
-
-- No TLS/Crypto Bloat in Binary:
-  Rather than linking OpenSSL, libcurl, GnuPG, or D-Bus/libsecret into
-  tam-ring, HTTPS token requests and encrypted token storage are delegated
-  via tam_exec to focused system tools (curl for HTTPS, and gpg, age, or
-  secret-tool for encrypted persistence).
-
-- oama-First On-Demand Architecture:
-  Like oama (https://github.com/pdobsan/oama), tam-ring runs on demand when
-  a client invokes "tam-ring access <account>" (e.g., via PassCmd or
-  passwordeval), refreshing expired tokens transparently and exiting
-  cleanly.
-
-- Best Ideas from pizauth:
-  While avoiding a mandatory resident daemon, tam-ring adopts strong
-  operational ideas from pizauth (https://github.com/ltratt/pizauth),
-  including configurable http_listen bindings for SSH-tunneled remote auth,
-  refresh_before_expiry lead windows, auth_notify_cmd / token_event_cmd
-  hooks, dump/restore pipelines, and machine-readable --json output.
-
-
-PLANNED CLI INTERFACE
-
-  tam-ring authorize <account> [--device]   Initial PKCE or Device Code flow
-  tam-ring access <account>                 Print valid access token
-  tam-ring renew <account>                  Force refresh of access token
-  tam-ring show <account> [--json]          Inspect token metadata and expiry
-  tam-ring dump                             Export token state to stdout
-  tam-ring restore                          Import token state from stdin
-  tam-ring printenv                         Print resolved XDG paths & config
-
-
-INTEGRATION EXAMPLES (PLANNED)
-
-  mbsync (.mbsyncrc):       PassCmd "tam-ring access user@example.com"
-  msmtp (msmtprc):          passwordeval "tam-ring access user@example.com"
-  tam-clif (accounts.ini):  oauth_cmd = tam-ring access user@example.com
-
-
-PLANNED CONFIGURATION & PATHS
-
-Configuration and encrypted token state follow XDG conventions via
-tam_xdg_path:
-
-  $XDG_CONFIG_HOME/tamlinux/tam-ring/tam-ring.ini
-      Storage backend, refresh_before_expiry, http_listen, hooks, accounts
-  $XDG_STATE_HOME/tamlinux/tam-ring/
-      Encrypted per-account token files (tam_fs_lock + tam_fs_write_atomic)
-
-
-BUILD PREREQUISITES (PLANNED)
-
-- C17 compiler (gcc or clang)
-- POSIX libc (glibc or musl) and GNU Make
-- libtam (libtam.a)
-- Runtime tools: curl (HTTPS token exchange) and age/gpg/secret-tool
-
-See ROADMAP.md for the milestone breakdown from v0.1.0 to v1.0.0.
+Status: 0.1.0. The build, the tests and the configuration are in place;
+"tam-ring printenv" reads and checks tam-ring.ini and shows the result.
+Getting and refreshing tokens comes in 0.2.0 to 0.4.0 (ROADMAP.md).
 
 Follows the tam-idol 1.5.0 standard.
 
 
+DESIGN
+
+  Run when called. Like oama (https://github.com/pdobsan/oama), a mail
+  tool runs "tam-ring access <account>" from PassCmd or passwordeval;
+  tam-ring refreshes the token if needed, prints it and exits.
+
+  Nothing linked but libc and libtam. HTTPS goes through curl and
+  encryption through gpg, age or secret-tool, run as child programs
+  with secrets on stdin, never on the command line.
+
+  A lock file instead of a daemon. pizauth
+  (https://github.com/ltratt/pizauth) keeps one daemon so concurrent
+  callers never race on a rotating refresh token; tam-ring locks a
+  per-account file instead (arch/pizauth-evaluation.md). From pizauth it
+  also takes http_listen for ssh -L logins, refresh_before_expiry, hooks,
+  dump and restore, and --json output.
+
+  Secrets are never printed and are wiped from memory
+  (arch/principles.md).
+
+
+BUILD AND TRY
+
+  Needs a C17 compiler, GNU Make, pkg-config and libtam 0.15.0 or later
+  (installed with its pkg-config file, by default in $HOME/.local).
+
+    make
+    make test
+    make sanitize
+    build/tam-ring --version
+    build/tam-ring -c sandbox/tam-ring.ini printenv
+    build/tam-ring printenv
+
+  make install and make uninstall use PREFIX (default $HOME/.local);
+  DESTDIR stages the files for a packager. make clean removes build/.
+
+
+COMMANDS
+
+  Now:
+
+    tam-ring printenv          paths, and every setting with secrets
+                               hidden
+    tam-ring -c FILE ...       use FILE as the config
+    tam-ring --version
+    tam-ring --help
+
+  Planned:
+
+    tam-ring authorize <account> [--device] [--nohint]   (0.3.0, 0.5.0)
+    tam-ring access <account>                            (0.4.0)
+    tam-ring renew <account>                             (0.4.0)
+    tam-ring show <account> [--json]                     (0.5.0)
+    tam-ring dump, tam-ring restore                      (1.0.0)
+
+  Exit status: 0 done, 1 a config or runtime error, 2 a usage error.
+
+
+CONFIGURATION
+
+  $XDG_CONFIG_HOME/tamlinux/tam-ring/tam-ring.ini
+      [storage], [general] and one [account.<name>] per account.
+      sandbox/tam-ring.ini shows every section; plans/P01-foundation.md
+      lists every key and arch/data-structures.md the rules for each.
+  $XDG_STATE_HOME/tamlinux/tam-ring/
+      the encrypted token files, from 0.2.0.
+
+  The file is checked strictly: an unknown or repeated key is an error.
+  A client_secret written in the file needs the file closed to group and
+  others (chmod 600); client_secret_cmd keeps it out of the file.
+
+  Planned use:
+
+    mbsync (.mbsyncrc):       PassCmd "tam-ring access work"
+    msmtp (msmtprc):          passwordeval "tam-ring access work"
+    tam-clif (accounts.ini):  oauth_cmd = tam-ring access work
+
+
 WHERE THINGS ARE
 
-  arch/            architecture notes and reference-design evaluations
+  src/             the source: main.c, config.c, printenv.c, secret.c
+  tests/           what make test runs
+  sandbox/         an example config to try by hand
+  tools/           pull-references, for the reference clones
+  arch/            principles, data structures, dependencies, and the
+                   oama and pizauth evaluations
   bugs/            one record per bug (B1, B2, ...)
-  ideas/           ideas from other projects (oama, pizauth)
+  ideas/           ideas from oama and pizauth; sources lists the clones
   plans/           phase and supporting plans (P01, P02, ...)
   reviews/         one record per review (R1, R2, ...)
   work/            WHATNOW (read it first) and the work records
-  VERSION          the current version (0.0.0 until there is code)
-  ROADMAP.md       milestones with their version numbers
+  Makefile         make, make test, make sanitize, make install
+  VERSION          the current version
+  ROADMAP.md       phases, milestones and their status
   UPSTREAM.md      code taken from other projects (none)
   AI-BLAME.md      how AI work is recorded here
   COPYRIGHT        copyright and license notices

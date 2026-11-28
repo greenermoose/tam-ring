@@ -3,41 +3,62 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-11-26, with W3
+Updated: 2026-11-28, with W4
 
 
 STATE
 
-  Version 0.0.0 on branch dev. Planning and initial repository setup
-  only; no C source files exist yet. Reference notes for oama and
-  pizauth live in ideas/ and arch/, and ROADMAP.md lays out Phases 0
-  through 5 (v0.1.0 to v1.0.0).
+  Version 0.1.0 on branch dev; follows tam-idol 1.5.0 (W4). PH01 is
+  built and waits for Fred to try it: make, make test and make sanitize
+  pass, and "tam-ring printenv" reads, checks and shows tam-ring.ini
+  with secrets hidden. No tokens are fetched or stored yet.
 
-  Follows the tam-idol 0.2.0 standard (W1). References to the renamed
-  tam-clif repository were updated (W2).
+  ideas/ and arch/ were checked against the oama and pizauth source
+  (W4). ROADMAP.md and plans/P01-P06 hold the revised phases.
 
 
 NEXT
 
-  1. Write plans/P1-foundation.md for Phase 0 (v0.1.0) and add
-     arch/principles.md, then build the foundation: Makefile with
-     strict C11 flags and ASan/UBSan test target, tam_ini config
-     parser, XDG path resolution, and "tam-ring printenv". Done when
-     make test passes cleanly and printenv redacts secrets.
-  2. Proceed through ROADMAP.md Phases 1 to 5 one phase plan at a time.
+  1. PH02 / plans/P02-token-store-mvp.md (0.2.0), once Fred has chosen
+     the default backend (WAITING FOR FRED). In order:
+     a. src/store.c: <account>.lock and <account>.state under the state
+        directory (made 0700); tam_fs_lock on the lock file, never on
+        the state file; tam_fs_write_atomic at 0600.
+     b. src/crypt.c: gpg (and age, if Fred keeps it) through tam_exec,
+        the record on stdin and stdout. New [storage] keys (recipient,
+        identity) go in config.c, printenv, the tests and
+        arch/data-structures.md together.
+     c. src/http.c: curl through tam_exec with --config - on stdin,
+        --proto =https, --max-time; TAM_RING_CURL names a fake curl for
+        tests.
+     d. src/json.c: the token-response reader, with tests for good,
+        error, malformed and oversized input.
+     Done when P02's acceptance checks pass under make sanitize.
+  2. Then PH03 to PH06, one plan at a time.
 
 
 WAITING FOR FRED
 
-  Nothing.
+  - Try 0.1.0: make && build/tam-ring -c sandbox/tam-ring.ini printenv,
+    then copy sandbox/tam-ring.ini to
+    ~/.config/tamlinux/tam-ring/tam-ring.ini and run
+    build/tam-ring printenv. PH01 is done when he has.
+  - Choose the default storage backend: gpg (works unattended through
+    gpg-agent), age (needs an unprotected identity file to decrypt
+    unattended), or secret-tool (needs an unlocked keyring; P05).
+  - Whether the device flow (PH05), the login that suits a text
+    console, should come before the browser flow (PH03).
 
 
 WATCH OUT
 
-  - Pure C11 + libtam only: do not link OpenSSL, libcurl, GnuPG, or
-    libsecret. Delegate HTTPS to curl and encryption to age/gpg/
-    secret-tool via tam_exec.
-  - Never pass tokens or client secrets on argv (use stdin or curl's
-    --config -).
-  - This repository is public: keep credentials, session IDs,
-    home-directory paths, and private references out of all files.
+  - Lock <account>.lock, never the file tam_fs_write_atomic replaces.
+  - Secrets never on argv or in the environment; error messages name
+    keys, never values; wipe with ring_wipe or ring_secret_free.
+  - make test must not read sandbox/; tests/cli.sh writes its own
+    configs under a temporary directory.
+  - Only libc may be linked dynamically; tests/cli.sh checks it.
+  - B1: libtam's tam_ini_parse_string frees an unwiped copy of the
+    config text. The fix is in libtam; then raise LIBTAM_MIN.
+  - This repository is public: no credentials, session IDs,
+    home-directory paths or private references in any file.

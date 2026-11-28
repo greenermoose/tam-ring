@@ -1,0 +1,45 @@
+W4 TAM-IDOL 1.5.0, IDEAS REVIEW AND THE 0.1.0 FOUNDATION
+
+Date: 2026-11-28
+AI harness: Claude Code 2.1.332
+AI model: claude-opus-5-5
+Commits: a51341c, 9fbdbea, a1c52eb, and the commit that adds this record
+
+GUIDANCE
+
+  Fred: "Review the plans and phases for tam-ring. Update the repo to
+  the latest tam-idol standard. Do another quick review for ideas/,
+  then update milestones, phases, plans and the ROADMAP. Then so the
+  first work slice for tam-ring."
+
+DONE
+
+  - tam-idol 1.5.0: phases PH01-PH06, plans P01-P06 with a Phase line,
+    current plans README preamble. idol-check passes in the new mode.
+  - Ideas checked against the local clones (oama e419ef1, pizauth
+    37be603), rewritten with verdicts; ideas/sources and
+    tools/pull-references added; arch notes became *-evaluation.md.
+  - Review found the planned lock on the state file would not hold:
+    tam_fs_write_atomic renames a new file over it. PH02 now locks a
+    separate <account>.lock. Wiping secrets moved from PH06 to the first
+    code that holds them. Plans gained scopes, login_hint,
+    auth_uri_fields, URI fragment checks, error classes, hook deadlines.
+  - 0.1.0: Makefile (test, sanitize, install), tam-ring printenv,
+    strict tam-ring.ini parsing, secret hiding and wiping, refusal of a
+    readable file holding a client_secret, sandbox example, arch
+    principles, data structures and dependencies.
+  - Checked: make, make test and make sanitize pass with -Werror;
+    readelf shows only libc.so.6; 100 runs of --version or printenv take
+    about 80 ms in all (under 1 ms each, fork and exec included).
+
+FAILED
+
+  - The first test run accepted http_listen = ::1:80 (an unbracketed
+    IPv6 host); the check now requires [address]:port.
+  - Memory use was not measured: /usr/bin/time is not installed.
+
+HANDOFF
+
+  - Fred to try 0.1.0, and to choose the default backend (P02).
+  - Then PH02, the token store: see WHATNOW.
+  - B1: libtam's INI parser keeps an unwiped copy of the config text.

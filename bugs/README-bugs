@@ -87,5 +87,8 @@ IN THIS REPOSITORY
   Notable ecosystem bugs from reference projects tracked in ideas/ are
   noted in their ideas/ files with whether tam-ring shares the risk.
 
-  Index: no bugs recorded yet. Add one line per bug: its file name and
-  title. Read the record for its status; the index does not repeat it.
+  Index (one line per bug: its file name and title; read the record for
+  its status, which the index does not repeat):
+
+    B1-tam-ini-copy-not-wiped.md   libtam's INI parser leaves a copy
+                                   of client_secret in freed memory

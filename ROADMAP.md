@@ -4,8 +4,9 @@
 built on `libtam`, combining `oama`'s zero-daemon CLI model with
 `pizauth`'s operational controls.
 
-- **Current version:** `0.0.0` (branch `dev`; planning only, no code yet)
-- **Progress:** 0 of 6 phases done (PH01 next)
+- **Current version:** `0.1.0` (branch `dev`)
+- **Progress:** 0 of 6 phases done. PH01 (0.1.0) is built and waits for
+  Fred to try it; PH02 is next.
 - **Versioning:** Semantic versioning; pre-1.0 minor versions mark
   phases, culminating in `1.0.0` for security audit and hardening.
 
@@ -13,7 +14,7 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 
 | Phase | Versions | Goal | Plan | Status |
 | --- | --- | --- | --- | --- |
-| **PH01** | 0.1.0 | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Planned |
+| **PH01** | 0.1.0 | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | In progress |
 | **PH02** | 0.2.0 | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | Planned |
 | **PH03** | 0.3.0 | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
 | **PH04** | 0.4.0 | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
@@ -37,7 +38,7 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.1.0** | Makefile with `test` and `sanitize`, `printenv`, strict config (https endpoints, no fragments, no readable secrets), secrets wiped | Planned |
+| **0.1.0** | Makefile with `test` and `sanitize`, `printenv`, strict config (https endpoints, no fragments, no readable secrets), secrets wiped | In progress |
 
 ### Phase PH02: Token store and HTTPS exchange MVP (0.2.0) — [P02-token-store-mvp.md](plans/P02-token-store-mvp.md)
 
