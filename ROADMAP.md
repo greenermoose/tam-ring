@@ -13,12 +13,12 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 
 | Phase | Versions | Goal | Plan | Status |
 | --- | --- | --- | --- | --- |
-| **PH01** | 0.1.0 | Build/sanitizer harness, `tam_ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Planned |
-| **PH02** | 0.2.0 | `curl` HTTPS token client, JSON parser, `age`/`gpg` encrypted store (MVP) | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | Planned |
-| **PH03** | 0.3.0 | Interactive `authorize` flow: PKCE (`tam_sha256`), `state`, loopback HTTP listener | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
-| **PH04** | 0.4.0 | `access` & `renew`, `refresh_before_expiry`, `tam_fs_lock`, provider presets | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
-| **PH05** | 0.5.0 | Device Code Flow (RFC 8628), `client_*_cmd`, `secret-tool`, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
-| **PH06** | 1.0.0 | Lifecycle hooks, `dump`/`restore`, `explicit_bzero`, security audit & hardening | [P06-hardening.md](plans/P06-hardening.md) | Planned |
+| **PH01** | 0.1.0 | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Planned |
+| **PH02** | 0.2.0 | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | Planned |
+| **PH03** | 0.3.0 | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
+| **PH04** | 0.4.0 | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
+| **PH05** | 0.5.0 | Device code flow (RFC 8628), `client_*_cmd`, `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
+| **PH06** | 1.0.0 | Hooks with deadlines, `dump`/`restore`, wiping audit, security review, man page | [P06-hardening.md](plans/P06-hardening.md) | Planned |
 
 ## Decided
 
@@ -37,37 +37,37 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.1.0** | Repo skeleton, C17 Makefile, ASan/UBSan tests, `tam_ini` config, XDG paths, `printenv` | Planned |
+| **0.1.0** | Makefile with `test` and `sanitize`, `printenv`, strict config (https endpoints, no fragments, no readable secrets), secrets wiped | Planned |
 
 ### Phase PH02: Token store and HTTPS exchange MVP (0.2.0) — [P02-token-store-mvp.md](plans/P02-token-store-mvp.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.2.0** | Locked/atomic `0600` encrypted store (`age`/`gpg`), `curl` token client, strict JSON parser | Planned |
+| **0.2.0** | `<account>.lock` plus atomic `0600` state, `gpg`/`age` via `tam_exec`, `curl` via `--config -`, fake-curl tests | Planned |
 
 ### Phase PH03: Interactive authorization and PKCE (0.3.0) — [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.3.0** | PKCE (`S256`), CSRF `state`, single-shot loopback HTTP callback (`127.0.0.1` / `http_listen`) | Planned |
+| **0.3.0** | PKCE `S256`, constant-time `state` check, loopback or `http_listen` callback with a deadline, `--nohint` | Planned |
 
 ### Phase PH04: Transparent access, renewal, and presets (0.4.0) — [P04-access-and-renewal.md](plans/P04-access-and-renewal.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.4.0** | `access` with `refresh_before_expiry` & `tam_fs_lock`, `renew`, `google`/`microsoft`/`custom` presets | Planned |
+| **0.4.0** | `access` with `refresh_before_expiry`, `renew`, two error exit classes, `google`/`microsoft` presets with `auth_uri_fields` | Planned |
 
 ### Phase PH05: Device code flow, secret commands, and keyring (0.5.0) — [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.5.0** | RFC 8628 `--device` flow, `client_id_cmd`/`client_secret_cmd`, `secret-tool`, `show --json` | Planned |
+| **0.5.0** | `--device` flow, `client_id_cmd`/`client_secret_cmd`, `secret-tool`, versioned `show --json` | Planned |
 
 ### Phase PH06: Hooks, dump/restore, and v1.0.0 hardening (1.0.0) — [P06-hardening.md](plans/P06-hardening.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **1.0.0** | `auth_notify_cmd`/`token_event_cmd`, `dump`/`restore`, `explicit_bzero`, security audit & man page | Planned |
+| **1.0.0** | `auth_notify_cmd`/`token_event_cmd` (10 s deadline), `dump`/`restore`, wiping audit, review in `reviews/`, man page | Planned |
 
 ## How a milestone is done
 

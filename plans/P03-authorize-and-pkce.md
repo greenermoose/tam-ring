@@ -6,31 +6,40 @@
 
 ## Goal
 
-Complete end-to-end browser-based OAuth2 login with PKCE and CSRF
-protection.
+`tam-ring authorize <account>`: a browser login with PKCE and a checked
+`state`, ending with the first tokens in the store.
 
 ## Versions
 
 - **0.3.0:**
-  - PKCE (`S256`) code verifier/challenge using `tam_sha256`,
-    `/dev/urandom`, and URL-safe base64.
-  - Cryptographic `state` parameter verification.
-  - Single-shot POSIX loopback HTTP listener (`127.0.0.1` ephemeral port
-    or fixed `http_listen` for `ssh -L`), clean callback page, and
-    automatic socket shutdown.
+  - PKCE `S256`: a verifier from `/dev/urandom` (or `getrandom`), its
+    challenge with `tam_sha256` and URL-safe base64 (`tam_b64`).
+  - A 32-byte random `state`, compared in constant time on the callback
+    (ideas/pizauth.md).
+  - A one-shot loopback listener: bind 127.0.0.1 port 0 (or
+    `http_listen`, for `ssh -L`) and keep that socket until the callback
+    arrives, so no other program can take the port (ideas/oama.md). A
+    deadline ends the wait; the socket closes after one request.
+  - The authorization URL with `scopes`, `redirect_uri` and
+    `login_hint` (left out with `--nohint`), printed for the user to
+    open: on a text console it is copied to another device.
+  - A plain callback page saying the window can be closed.
 
 ## Acceptance
 
-- Loopback callback, PKCE vector, and `state` mismatch rejection tests
-  pass under ASan/UBSan.
+- PKCE test vectors (RFC 7636 appendix B), a `state` mismatch rejected,
+  the listener deadline, and a full authorize against a fake provider
+  and fake curl pass under `make sanitize`.
 
 ## Dependencies
 
-`libtam` (static) and POSIX sockets.
+POSIX sockets; no new runtime programs.
 
 ## Risks
 
-- Slow or stalled browser callbacks; enforce a bounded listener timeout.
+- A stalled browser: the listener deadline.
+- A request that is not the callback (a browser's favicon request): answer
+  it and keep waiting until the deadline.
 
 ## Open points
 

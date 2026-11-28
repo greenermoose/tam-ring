@@ -6,34 +6,53 @@
 
 ## Goal
 
-Safely persist encrypted token records and exchange/refresh tokens over
-HTTPS via `curl`.
+Store each account's tokens encrypted on disk, safe against concurrent
+callers, and exchange or refresh tokens over HTTPS through `curl`.
 
 ## Versions
 
 - **0.2.0:**
-  - Encrypted state store under `$XDG_STATE_HOME/tamlinux/tam-ring/`
-    with `tam_fs_lock` concurrency protection, `0600` atomic updates via
-    `tam_fs_write_atomic`, and pluggable encryption (`age`/`gpg` via
-    `tam_exec`).
-  - `tam_exec` wrapper around `curl` (strict timeouts, TLS verification,
-    secrets via stdin/`--config -`, never argv).
-  - Minimal strict JSON token-response parser in C17.
+  - Per account, `<account>.lock` and `<account>.state` under
+    `$XDG_STATE_HOME/tamlinux/tam-ring/` (made 0700). Every read that may
+    lead to a write holds `tam_fs_lock` on the lock file; the state file
+    is replaced with `tam_fs_write_atomic` (0600). The lock is a separate
+    file because the atomic write renames a new file over the state file
+    (`arch/pizauth-evaluation.md`, "The lock").
+  - Encryption through `gpg` (recipient from `[storage]`) or `age`
+    (recipient and identity file) run by `tam_exec`, with the record on
+    stdin and stdout, never on the command line.
+  - A `curl` wrapper: request body and secrets through `--config -` on
+    stdin, `--proto =https`, `--max-time`, the system trust store, no
+    option that weakens verification. The curl program can be replaced
+    by setting `TAM_RING_CURL`, so tests run a fake curl that returns
+    canned token responses.
+  - A strict, small JSON reader for token responses (`access_token`,
+    `refresh_token`, `expires_in`, `token_type`, `scope`, `error`,
+    `error_description`).
+  - Token and secret buffers wiped with `explicit_bzero`.
 
 ## Acceptance
 
-- Lock contention, encrypted round-trip, and mock-HTTP token parsing
-  tests pass under ASan/UBSan.
+- Lock contention (two processes, one refresh), an encrypted round trip
+  with each backend that is installed, and token-response parsing
+  (good, error, malformed, oversized) pass under `make sanitize`.
 
 ## Dependencies
 
-`libtam` (static); external `curl` and `age`/`gpg` via `tam_exec`.
+Runtime: `curl`, and `gpg` or `age`. Update `arch/dependencies.md`.
 
 ## Risks
 
-- Concurrent `mbsync`/`msmtp` refresh-token races; guard every token
-  rotation with `tam_fs_lock`.
+- Refresh-token races between mbsync and msmtp: the lock file above.
+- A crash between refresh and write losing a rotated refresh token: the
+  new record is written before the lock is released, and a response
+  without a new refresh token keeps the old one.
+- A backend that cannot decrypt unattended. `age` has no agent, so an
+  `access` call from mbsync can only decrypt with an unprotected
+  identity file. `gpg` decrypts through gpg-agent once unlocked.
+  `secret-tool` (P05) needs an unlocked keyring.
 
 ## Open points
 
-- None.
+- Which backend is the default, and whether `age` is offered at all
+  given the risk above. Fred decides.
