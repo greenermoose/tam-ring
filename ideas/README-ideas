@@ -51,11 +51,11 @@ HOW DEEP THESE NOTES GO
 
 IN THIS REPOSITORY
 
-  Reference projects evaluated under the Tamlinux philosophy (pure C17,
-  minimal dependencies, libtam-only linkage, and first-class Linux
-  virtual console support):
+  Reference projects, read against their source (the commit is named in
+  each file):
 
-    oama.md      on-demand OAuth2 CLI model, PKCE, Device Code, backends
-    pizauth.md   http_listen, refresh lead window, hooks, dump/restore
+    oama.md      on-demand OAuth2 command, PKCE, device flow, storage
+    pizauth.md   refresh lead time, http_listen, hooks, dump/restore,
+                 error classes
 
-  No reference clones are listed yet.
+  sources lists the local clones of both.

@@ -29,13 +29,7 @@ KEEPING IT TRUE
 
 IN THIS REPOSITORY
 
-  Architecture notes here document the patterns, data structures, and
-  algorithms of the reference implementations tracked in ideas/, and how
-  tam-ring plans to adapt them under the Tamlinux philosophy (pure C17,
-  minimal dependencies, libtam-only linkage, and first-class Linux
-  virtual console support).
-
-  oama.md      architectural mechanisms and OAuth2 flows in oama
-               (ideas/oama.md) and tam-ring's planned C17 adaptations
-  pizauth.md   daemon vs. daemonless concurrency, locking, and token
-               lifecycle in pizauth (ideas/pizauth.md) and tam-ring
+  oama-evaluation.md      how oama stores, refreshes and authorizes, and
+                          what tam-ring does differently
+  pizauth-evaluation.md   how pizauth's daemon serializes refreshes, and
+                          the lock file tam-ring uses instead
