@@ -1,8 +1,7 @@
 # P01: Foundation and configuration
 
 - **Phase:** PH01
-- **Status:** in progress (0.1.0 built on `dev` 2026-11-28; waiting for
-  Fred to try it)
+- **Status:** done (0.1.0, commit 914731e; Fred tried it 2026-11-28)
 - **Versions:** 0.1.0
 
 ## Goal

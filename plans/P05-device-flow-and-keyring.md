@@ -39,6 +39,13 @@ Optional runtime `secret-tool`. Update `arch/dependencies.md`.
 
 ## Open points
 
-- Fred often works on a text console, where the device flow is the
-  natural login. Should PH05's device flow move ahead of PH03's browser
-  flow? Fred decides; until then the order stays.
+- None.
+
+## Decided
+
+- 2026-11-28, Fred left the choice to Claude: the device flow stays in
+  PH05, after the browser flow in PH03. Google's device flow does not
+  grant Gmail scopes, so Gmail needs the browser flow, which works from
+  a text console too by opening the URL on another machine over
+  `ssh -L` and `http_listen`. Microsoft prefers the device flow (oama's
+  README), and PH05 brings it.

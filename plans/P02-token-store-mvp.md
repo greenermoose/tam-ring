@@ -55,4 +55,8 @@ Runtime: `curl`, and `gpg` or `age`. Update `arch/dependencies.md`.
 ## Open points
 
 - Which backend is the default, and whether `age` is offered at all
-  given the risk above. Fred decides.
+  given the risk above. Fred decides. Recommended (2026-11-28): `gpg` as
+  the default, because it decrypts unattended through gpg-agent with the
+  key still passphrase-protected and needs no desktop keyring
+  (`secret-tool` follows in P05 as an option); keep `age` out of 0.2.0
+  and revisit it later.

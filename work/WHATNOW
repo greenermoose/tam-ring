@@ -3,15 +3,18 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-11-28, with W4
+Updated: 2026-11-28, with W4 (continued)
 
 
 STATE
 
   Version 0.1.0 on branch dev; follows tam-idol 1.5.0 (W4). PH01 is
-  built and waits for Fred to try it: make, make test and make sanitize
-  pass, and "tam-ring printenv" reads, checks and shows tam-ring.ini
-  with secrets hidden. No tokens are fetched or stored yet.
+  done: Fred tried 0.1.0 (914731e) on 2026-11-28. "tam-ring printenv"
+  reads, checks and shows tam-ring.ini with secrets hidden. No tokens
+  are fetched or stored yet.
+
+  Phase order is decided: the browser login (PH03) comes before the
+  device login (PH05), because Gmail needs the browser flow.
 
   ideas/ and arch/ were checked against the oama and pizauth source
   (W4). ROADMAP.md and plans/P01-P06 hold the revised phases.
@@ -19,12 +22,12 @@ STATE
 
 NEXT
 
-  1. PH02 / plans/P02-token-store-mvp.md (0.2.0), once Fred has chosen
-     the default backend (WAITING FOR FRED). In order:
+  1. PH02 / plans/P02-token-store-mvp.md (0.2.0), once Fred confirms
+     gpg as the default backend (WAITING FOR FRED). In order:
      a. src/store.c: <account>.lock and <account>.state under the state
         directory (made 0700); tam_fs_lock on the lock file, never on
         the state file; tam_fs_write_atomic at 0600.
-     b. src/crypt.c: gpg (and age, if Fred keeps it) through tam_exec,
+     b. src/crypt.c: gpg (age only if Fred keeps it) through tam_exec,
         the record on stdin and stdout. New [storage] keys (recipient,
         identity) go in config.c, printenv, the tests and
         arch/data-structures.md together.
@@ -39,15 +42,10 @@ NEXT
 
 WAITING FOR FRED
 
-  - Try 0.1.0: make && build/tam-ring -c sandbox/tam-ring.ini printenv,
-    then copy sandbox/tam-ring.ini to
-    ~/.config/tamlinux/tam-ring/tam-ring.ini and run
-    build/tam-ring printenv. PH01 is done when he has.
-  - Choose the default storage backend: gpg (works unattended through
-    gpg-agent), age (needs an unprotected identity file to decrypt
-    unattended), or secret-tool (needs an unlocked keyring; P05).
-  - Whether the device flow (PH05), the login that suits a text
-    console, should come before the browser flow (PH03).
+  - Confirm the default storage backend. Recommended: gpg (decrypts
+    unattended through gpg-agent with the key still protected), and
+    leave age out of 0.2.0. Fred asked "Use gpg as the default storage
+    backend?"; it becomes a decision in P02 when he says yes.
 
 
 WATCH OUT
