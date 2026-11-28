@@ -1,5 +1,6 @@
-# P5: Device code flow, secret commands, and keyring
+# P05: Device code flow, secret commands, and keyring
 
+- **Phase:** PH05
 - **Status:** not started (target version 0.5.0)
 - **Versions:** 0.5.0
 

@@ -1,5 +1,6 @@
-# P2: Token store and HTTPS exchange MVP
+# P02: Token store and HTTPS exchange MVP
 
+- **Phase:** PH02
 - **Status:** not started (target version 0.2.0)
 - **Versions:** 0.2.0
 

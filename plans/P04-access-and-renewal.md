@@ -1,5 +1,6 @@
-# P4: Transparent access, renewal, and provider presets
+# P04: Transparent access, renewal, and provider presets
 
+- **Phase:** PH04
 - **Status:** not started (target version 0.4.0)
 - **Versions:** 0.4.0
 

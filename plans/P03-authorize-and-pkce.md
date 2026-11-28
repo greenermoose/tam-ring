@@ -1,5 +1,6 @@
-# P3: Interactive authorization and PKCE
+# P03: Interactive authorization and PKCE
 
+- **Phase:** PH03
 - **Status:** not started (target version 0.3.0)
 - **Versions:** 0.3.0
 

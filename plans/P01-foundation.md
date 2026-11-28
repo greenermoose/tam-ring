@@ -1,5 +1,6 @@
-# P1: Foundation and configuration
+# P01: Foundation and configuration
 
+- **Phase:** PH01
 - **Status:** not started (target version 0.1.0)
 - **Versions:** 0.1.0
 

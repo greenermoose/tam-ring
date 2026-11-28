@@ -5,7 +5,7 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 `pizauth`'s operational controls.
 
 - **Current version:** `0.0.0` (branch `dev`; planning only, no code yet)
-- **Progress:** 0 of 6 phases done (P1 next)
+- **Progress:** 0 of 6 phases done (PH01 next)
 - **Versioning:** Semantic versioning; pre-1.0 minor versions mark
   phases, culminating in `1.0.0` for security audit and hardening.
 
@@ -13,12 +13,12 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 
 | Phase | Versions | Goal | Plan | Status |
 | --- | --- | --- | --- | --- |
-| **P1** | 0.1.0 | Build/sanitizer harness, `tam_ini` config, XDG paths, `printenv` | [P1-foundation.md](plans/P1-foundation.md) | Planned |
-| **P2** | 0.2.0 | `curl` HTTPS token client, JSON parser, `age`/`gpg` encrypted store (MVP) | [P2-token-store-mvp.md](plans/P2-token-store-mvp.md) | Planned |
-| **P3** | 0.3.0 | Interactive `authorize` flow: PKCE (`tam_sha256`), `state`, loopback HTTP listener | [P3-authorize-and-pkce.md](plans/P3-authorize-and-pkce.md) | Planned |
-| **P4** | 0.4.0 | `access` & `renew`, `refresh_before_expiry`, `tam_fs_lock`, provider presets | [P4-access-and-renewal.md](plans/P4-access-and-renewal.md) | Planned |
-| **P5** | 0.5.0 | Device Code Flow (RFC 8628), `client_*_cmd`, `secret-tool`, `show --json` | [P5-device-flow-and-keyring.md](plans/P5-device-flow-and-keyring.md) | Planned |
-| **P6** | 1.0.0 | Lifecycle hooks, `dump`/`restore`, `explicit_bzero`, security audit & hardening | [P6-hardening.md](plans/P6-hardening.md) | Planned |
+| **PH01** | 0.1.0 | Build/sanitizer harness, `tam_ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Planned |
+| **PH02** | 0.2.0 | `curl` HTTPS token client, JSON parser, `age`/`gpg` encrypted store (MVP) | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | Planned |
+| **PH03** | 0.3.0 | Interactive `authorize` flow: PKCE (`tam_sha256`), `state`, loopback HTTP listener | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
+| **PH04** | 0.4.0 | `access` & `renew`, `refresh_before_expiry`, `tam_fs_lock`, provider presets | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
+| **PH05** | 0.5.0 | Device Code Flow (RFC 8628), `client_*_cmd`, `secret-tool`, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
+| **PH06** | 1.0.0 | Lifecycle hooks, `dump`/`restore`, `explicit_bzero`, security audit & hardening | [P06-hardening.md](plans/P06-hardening.md) | Planned |
 
 ## Decided
 
@@ -33,37 +33,37 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 
 ## Phases and milestones
 
-### Phase P1: Foundation and configuration (0.1.0) — [P1-foundation.md](plans/P1-foundation.md)
+### Phase PH01: Foundation and configuration (0.1.0) — [P01-foundation.md](plans/P01-foundation.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
 | **0.1.0** | Repo skeleton, C17 Makefile, ASan/UBSan tests, `tam_ini` config, XDG paths, `printenv` | Planned |
 
-### Phase P2: Token store and HTTPS exchange MVP (0.2.0) — [P2-token-store-mvp.md](plans/P2-token-store-mvp.md)
+### Phase PH02: Token store and HTTPS exchange MVP (0.2.0) — [P02-token-store-mvp.md](plans/P02-token-store-mvp.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
 | **0.2.0** | Locked/atomic `0600` encrypted store (`age`/`gpg`), `curl` token client, strict JSON parser | Planned |
 
-### Phase P3: Interactive authorization and PKCE (0.3.0) — [P3-authorize-and-pkce.md](plans/P3-authorize-and-pkce.md)
+### Phase PH03: Interactive authorization and PKCE (0.3.0) — [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
 | **0.3.0** | PKCE (`S256`), CSRF `state`, single-shot loopback HTTP callback (`127.0.0.1` / `http_listen`) | Planned |
 
-### Phase P4: Transparent access, renewal, and presets (0.4.0) — [P4-access-and-renewal.md](plans/P4-access-and-renewal.md)
+### Phase PH04: Transparent access, renewal, and presets (0.4.0) — [P04-access-and-renewal.md](plans/P04-access-and-renewal.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
 | **0.4.0** | `access` with `refresh_before_expiry` & `tam_fs_lock`, `renew`, `google`/`microsoft`/`custom` presets | Planned |
 
-### Phase P5: Device code flow, secret commands, and keyring (0.5.0) — [P5-device-flow-and-keyring.md](plans/P5-device-flow-and-keyring.md)
+### Phase PH05: Device code flow, secret commands, and keyring (0.5.0) — [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
 | **0.5.0** | RFC 8628 `--device` flow, `client_id_cmd`/`client_secret_cmd`, `secret-tool`, `show --json` | Planned |
 
-### Phase P6: Hooks, dump/restore, and v1.0.0 hardening (1.0.0) — [P6-hardening.md](plans/P6-hardening.md)
+### Phase PH06: Hooks, dump/restore, and v1.0.0 hardening (1.0.0) — [P06-hardening.md](plans/P06-hardening.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |

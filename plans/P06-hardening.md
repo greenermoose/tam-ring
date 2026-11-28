@@ -1,5 +1,6 @@
-# P6: Lifecycle hooks, dump/restore, and v1.0.0 hardening
+# P06: Lifecycle hooks, dump/restore, and v1.0.0 hardening
 
+- **Phase:** PH06
 - **Status:** not started (target version 1.0.0)
 - **Versions:** 1.0.0
 
