@@ -19,7 +19,8 @@ STATE
   (P02); the browser login (PH03) comes before the device login (PH05).
   Decided 2026-11-29: tam-ring stores app passwords too (W5): a
   kind = password account, set with tam-ring password and printed by
-  tam-ring access (plans/P04-access-and-renewal.md, 0.4.1).
+  tam-ring access (plans/P04-access-and-renewal.md, 0.4.1). It comes
+  after PH03's browser login, in roadmap order.
 
 
 NEXT
@@ -53,9 +54,6 @@ WAITING FOR FRED
   - Try 0.2.0: make test (it runs gpg with a throwaway key, never
     yours), then add gpg_recipient to [storage] in his tam-ring.ini and
     run build/tam-ring printenv. PH02 is done when he has.
-  - Whether password accounts (0.4.1) should come before PH03: they
-    need no browser login and make Yahoo and Zoho work sooner (P04 open
-    point).
   - Whether to fix B1 and B2 in libtam: a wipe option for tam_exec and
     tam_ini. It is a libtam change, so it waits for his word.
 

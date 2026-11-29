@@ -25,7 +25,8 @@ OAuth2 accounts and app-password accounts alike.
     `token_uri`, default `scopes` and `auth_uri_fields` (for example
     Google's `access_type=offline`), with `tenant` for Microsoft.
     `auth_uri_fields` may not set a field tam-ring sets itself.
-- **0.4.1 (password accounts, decided 2026-11-29):**
+- **0.4.1 (password accounts, decided 2026-11-29; comes after PH03's
+  browser login, also decided 2026-11-29):**
   - `kind = oauth2 | password` in `[account.<name>]`, default `oauth2`,
     so existing files keep working. A password account refuses every
     OAuth2 key (`auth_uri`, `token_uri`, `client_*`, `scopes`,
@@ -66,5 +67,3 @@ Runtime `curl`, as P02.
 
 - Whether to log refreshes with `syslog(3)` as oama does
   (ideas/oama.md, "consider").
-- Whether 0.4.1 should come before PH03, since password accounts need
-  no browser login and would make Yahoo and Zoho work sooner.
