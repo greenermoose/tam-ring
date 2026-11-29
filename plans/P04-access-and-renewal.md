@@ -1,8 +1,8 @@
-# P04: Transparent access, renewal, provider presets, and app passwords
+# P04: Transparent access, renewal, provider presets, and app passwords (0.4.x)
 
 - **Phase:** PH04
-- **Status:** not started (target version 0.4.0)
-- **Versions:** 0.4.0, 0.4.1
+- **Status:** not started (target versions 0.4.0–0.4.3)
+- **Versions:** 0.4.0, 0.4.1, 0.4.2, 0.4.3
 
 ## Goal
 
@@ -11,7 +11,9 @@ OAuth2 accounts and app-password accounts alike.
 
 ## Versions
 
-- **0.4.0:**
+Each row below is its own version, landed in the order shown.
+
+- **0.4.0 — access, renew and error classes:**
   - `tam-ring access <account>`: under the account lock, refresh when
     less than `refresh_before_expiry` (default 90 seconds) is left,
     keep the old refresh token when the provider sends none, and print
@@ -21,11 +23,7 @@ OAuth2 accounts and app-password accounts alike.
     (network failure, HTTP 408, 429, 500, 502, 503, 504) and needs a new
     login (`invalid_grant` and other refusals). Callers retry the first
     and tell the user about the second (ideas/pizauth.md).
-  - `provider = google | microsoft` presets filling `auth_uri`,
-    `token_uri`, default `scopes` and `auth_uri_fields` (for example
-    Google's `access_type=offline`), with `tenant` for Microsoft.
-    `auth_uri_fields` may not set a field tam-ring sets itself.
-- **0.4.1 (password accounts, decided 2026-11-29; comes after PH03's
+- **0.4.1 — password accounts (decided 2026-11-29; comes after PH03's
   browser login, also decided 2026-11-29):**
   - `kind = oauth2 | password` in `[account.<name>]`, default `oauth2`,
     so existing files keep working. A password account refuses every
@@ -43,15 +41,27 @@ OAuth2 accounts and app-password accounts alike.
     `printenv` (and later `show`) say whether a password is stored,
     never what it is.
   - The password is wiped from memory like a token (`ring_wipe`).
+- **0.4.2 — provider presets:**
+  - `provider = google | microsoft` presets filling `auth_uri`,
+    `token_uri`, default `scopes` and `auth_uri_fields` (for example
+    Google's `access_type=offline`), with `tenant` for Microsoft.
+    `auth_uri_fields` may not set a field tam-ring sets itself.
+- **0.4.3 — daily use:**
+  - Fred uses `access` from `mbsync` or `msmtp` for one account; the lock
+    wait ends before the mail tool's own wait, so a slow refresh cannot
+    stall a sync.
 
 ## Acceptance
 
-- Expiry, early refresh, kept refresh token, both error classes and the
-  presets pass against fake curl under `make sanitize`.
-- Password accounts: store, replace, access, missing password, OAuth2
-  keys refused, and no password in `argv`, stderr or `printenv` output,
-  under `make sanitize` with a throwaway gpg key.
-- Fred uses `access` from mbsync or msmtp for one account.
+- `0.4.0`: expiry, early refresh, kept refresh token and both error
+  classes pass against fake curl under `make sanitize`.
+- `0.4.1`: password accounts store, replace and print; a missing
+  password and OAuth2 keys are refused; no password appears in `argv`,
+  stderr or `printenv` output — under `make sanitize` with a throwaway
+  gpg key.
+- `0.4.2`: each preset fills the expected fields and a reserved field in
+  `auth_uri_fields` is refused.
+- `0.4.3`: Fred uses `access` from `mbsync` or `msmtp` for one account.
 
 ## Dependencies
 

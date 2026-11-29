@@ -38,9 +38,9 @@ KEEPING PLANS CURRENT
 
 IN THIS REPOSITORY
 
-  PH01 / P01-foundation.md               0.1.0: build, config, printenv
-  PH02 / P02-token-store-mvp.md          0.2.0: encrypted store, curl
-  PH03 / P03-authorize-and-pkce.md       0.3.0: authorize with PKCE
-  PH04 / P04-access-and-renewal.md       0.4.0: access, renew, presets
-  PH05 / P05-device-flow-and-keyring.md  0.5.0: device flow, keyring
-  PH06 / P06-hardening.md                1.0.0: hooks, dump, hardening
+  PH01 / P01-foundation.md               0.1.x: build, config, printenv
+  PH02 / P02-token-store-mvp.md          0.2.x: encrypted store, curl
+  PH03 / P03-authorize-and-pkce.md       0.3.x: authorize with PKCE
+  PH04 / P04-access-and-renewal.md       0.4.x: access, renew, presets
+  PH05 / P05-device-flow-and-keyring.md  0.5.x: device flow, keyring
+  PH06 / P06-hardening.md                0.6.x, 1.0.0: hooks, dump, hardening

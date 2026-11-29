@@ -5,21 +5,22 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 `pizauth`'s operational controls.
 
 - **Current version:** `0.2.0` (branch `dev`)
-- **Progress:** 1 of 6 phases done (PH01). PH02 (0.2.0, the token store)
+- **Progress:** 1 of 6 phases done (PH01). PH02 (0.2.x, the token store)
   is built and waits for Fred to try it; PH03 is next.
-- **Versioning:** Semantic versioning; pre-1.0 minor versions mark
-  phases, culminating in `1.0.0` for security audit and hardening.
+- **Versioning:** Semantic versioning; before `1.0.0` the minor marks a
+  phase and the patch a milestone within it. `1.0.0` is the
+  security-reviewed release.
 
 ## Phase summary
 
 | Phase | Versions | Goal | Plan | Status |
 | --- | --- | --- | --- | --- |
-| **PH01** | 0.1.0 | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Done (2026-11-28) |
-| **PH02** | 0.2.0 | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | In progress |
-| **PH03** | 0.3.0 | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
+| **PH01** | 0.1.x | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Done (2026-11-28) |
+| **PH02** | 0.2.x | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | In progress |
+| **PH03** | 0.3.x | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
 | **PH04** | 0.4.x | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets, app-password accounts | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
-| **PH05** | 0.5.0 | Device code flow (RFC 8628), `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
-| **PH06** | 1.0.0 | Hooks with deadlines, `dump`/`restore`, wiping audit, security review, man page | [P06-hardening.md](plans/P06-hardening.md) | Planned |
+| **PH05** | 0.5.x | Device code flow (RFC 8628), `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
+| **PH06** | 0.6.x, 1.0.0 | Hooks with deadlines, wiping audit, security review, man page, `dump`/`restore` | [P06-hardening.md](plans/P06-hardening.md) | Planned |
 
 ## Decided
 
@@ -43,48 +44,76 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
   keeps it gpg-encrypted in the same store, and `tam-ring access` prints
   it, so `mbsync` and `msmtp` use one credential command for every
   account (`plans/P04-access-and-renewal.md`, 0.4.1).
+- **Patch versions are milestones (2026-11-29):** before `1.0.0`, the
+  patch number names a milestone inside a phase. The rows inside PH01
+  and PH02 describe work delivered in the single shipped `0.1.0` and
+  `0.2.0` versions; from PH03 on, each patch row is its own version.
 
 ## Phases and milestones
 
-### Phase PH01: Foundation and configuration (0.1.0) — [P01-foundation.md](plans/P01-foundation.md)
+### Phase PH01: Foundation and configuration (0.1.x) — [P01-foundation.md](plans/P01-foundation.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.1.0** | Makefile with `test` and `sanitize`, `printenv`, strict config (https endpoints, no fragments, no readable secrets), secrets wiped | Done (2026-11-28) |
+| **0.1.0** | Build harness: Makefile (`all`, `test`, `sanitize`, `install`), C17 with `-Werror`, static libtam, startup guard, `--version`, `--help`, `-c` | Done (2026-11-28) |
+| **0.1.1** | Strict config: XDG paths, `tam_ini` schema, unknown or repeated keys, key and `_cmd` together, https endpoints without fragments, readable-secret refusal | Done (2026-11-28) |
+| **0.1.2** | `printenv` with hidden secrets, wiping on free, sandbox example, arch notes, `cli.sh` and `readelf` checks | Done (2026-11-28) |
 
-### Phase PH02: Token store and HTTPS exchange MVP (0.2.0) — [P02-token-store-mvp.md](plans/P02-token-store-mvp.md)
+All three rows were delivered in the one shipped version `0.1.0` (commit
+914731e, tried by Fred on 2026-11-28), not in separate releases.
+
+### Phase PH02: Token store and HTTPS exchange MVP (0.2.x) — [P02-token-store-mvp.md](plans/P02-token-store-mvp.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.2.0** | `<account>.lock` plus atomic `0600` state, `gpg` via `tam_exec`, `curl` via `--config -`, strict JSON reader, fake-curl tests | In progress |
+| **0.2.0** | State directory checks, `<account>.lock`, atomic `0600` state, lock timeout and five-process update test | In progress |
+| **0.2.1** | gpg encryption through `tam_exec` behind `ring_crypt`, throwaway-key round trip | In progress |
+| **0.2.2** | `curl` token client: `--config -`, `--disable` first, HTTPS-only, timeouts, fake-curl statuses and transport failures | In progress |
+| **0.2.3** | Strict JSON reader, record and merge rule, secret wiping, `printenv` state lines | In progress |
 
-### Phase PH03: Interactive authorization and PKCE (0.3.0) — [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md)
+All four rows were built on 2026-11-28 inside the one version `0.2.0`
+(commit 6abf187). Fred trying the build completes PH02.
+
+### Phase PH03: Interactive authorization and PKCE (0.3.x) — [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.3.0** | PKCE `S256`, constant-time `state` check, loopback or `http_listen` callback with a deadline, `--nohint`, code exchange into the store, `client_*_cmd` | Planned |
+| **0.3.0** | PKCE `S256` verifier and challenge from `getrandom`, 32-byte `state`, RFC 7636 vectors | Planned |
+| **0.3.1** | One-shot loopback or `http_listen` listener, deadline, callback page, unrelated requests answered and ignored | Planned |
+| **0.3.2** | Authorization URL with scopes, `redirect_uri` and `login_hint` (omitted with `--nohint`), printed for the user to open | Planned |
+| **0.3.3** | Code exchange through the PH02 pieces under the account lock; `client_id_cmd` and `client_secret_cmd` through `tam_exec` with a deadline | Planned |
+| **0.3.4** | Full authorize against a fake provider, `state` mismatch and listener deadline under `make sanitize` | Planned |
 
 ### Phase PH04: Transparent access, renewal, presets, and app passwords (0.4.x) — [P04-access-and-renewal.md](plans/P04-access-and-renewal.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.4.0** | `access` with `refresh_before_expiry`, `renew`, two error exit classes, `google`/`microsoft` presets with `auth_uri_fields` | Planned |
-| **0.4.1** | Password accounts: `kind = password`, `tam-ring password <account>` stores an app password read without echo, `access` prints it | Planned |
+| **0.4.0** | `access` with `refresh_before_expiry` and kept refresh token, `renew`, transient and needs-a-new-login exit statuses | Planned |
+| **0.4.1** | Password accounts: `kind = password`, `tam-ring password` without echo, `access` prints the password, no secret in `argv` or output | Planned |
+| **0.4.2** | `google` and `microsoft` presets: endpoints, default scopes, `auth_uri_fields`, Microsoft `tenant`, reserved fields refused | Planned |
+| **0.4.3** | Daily-use pass with `mbsync` and `msmtp`, lock wait shorter than the mail tool's own wait | Planned |
 
-### Phase PH05: Device code flow, secret commands, and keyring (0.5.0) — [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md)
-
-| Version | Milestone | Status |
-| --- | --- | --- |
-| **0.5.0** | `--device` flow, `secret-tool`, versioned `show --json` | Planned |
-
-### Phase PH06: Hooks, dump/restore, and v1.0.0 hardening (1.0.0) — [P06-hardening.md](plans/P06-hardening.md)
+### Phase PH05: Device code flow, secret commands, and keyring (0.5.x) — [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **1.0.0** | `auth_notify_cmd`/`token_event_cmd` (10 s deadline), `dump`/`restore`, wiping audit, review in `reviews/`, man page | Planned |
+| **0.5.0** | RFC 8628 device authorization: code and URL, poll interval, `slow_down`, `expires_in` hard stop | Planned |
+| **0.5.1** | `secret-tool` backend through `tam_exec` with the record on stdin, optional runtime dependency | Planned |
+| **0.5.2** | `show <account> [--json]`: expiry and state, tokens hidden, JSON format version | Planned |
+
+### Phase PH06: Hooks, hardening, and v1.0.0 (0.6.x, 1.0.0) — [P06-hardening.md](plans/P06-hardening.md)
+
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.6.0** | `auth_notify_cmd` and `token_event_cmd` through `tam_exec`, 10 s deadline, account and URL in the environment, hooks after the token is printed | Planned |
+| **0.6.1** | Wiping audit over every secret buffer, full sanitizer and fake-provider suite, B1 and B2 fixed or recorded as bugs | Planned |
+| **0.6.2** | Security review in `reviews/`, man page, settle `revoke` and `error_notify_cmd` | Planned |
+| **1.0.0** | `dump` and `restore` for backup pipelines, failed restore reported, Fred accepts daily use | Planned |
 
 ## How a milestone is done
 
 A milestone is done when its acceptance checks in the phase plan pass and
 Fred has tried the build. When a milestone lands, bump `VERSION`, update
-the phase plan's status, and update this roadmap in the same change.
+the phase plan's status, and update this roadmap in the same change. The
+PH01 and PH02 patch rows are work slices of `0.1.0` and `0.2.0`: they
+have no separate `VERSION` bump, commit, tag or release.

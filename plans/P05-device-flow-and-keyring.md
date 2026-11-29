@@ -1,8 +1,8 @@
-# P05: Device code flow, secret commands, and keyring
+# P05: Device code flow, secret commands, and keyring (0.5.x)
 
 - **Phase:** PH05
-- **Status:** not started (target version 0.5.0)
-- **Versions:** 0.5.0
+- **Status:** not started (target versions 0.5.0–0.5.2)
+- **Versions:** 0.5.0, 0.5.1, 0.5.2
 
 ## Goal
 
@@ -11,21 +11,27 @@ credentials and tokens in external secret stores.
 
 ## Versions
 
-- **0.5.0:**
+Each row below is its own version, landed in the order shown.
+
+- **0.5.0 — device authorization:**
   - RFC 8628 device authorization (`tam-ring authorize <account>
     --device`): print the code and URL, poll at the given interval,
     slow down on `slow_down`, stop at `expires_in`.
   - (`client_id_cmd` and `client_secret_cmd` moved to P03, which is
     the first to need them.)
+- **0.5.1 — Secret Service backend:**
   - A Secret Service backend through `secret-tool`, record on stdin.
+- **0.5.2 — status output:**
   - `tam-ring show <account> [--json]`: expiry and state, tokens hidden,
     JSON with a format version field (`tam_str_cat_json`).
 
 ## Acceptance
 
-- Device polling (pending, slow_down, expired, denied), the secret
-  commands, the keyring round trip where `secret-tool` is installed,
-  and the JSON schema pass under `make sanitize`.
+- `0.5.0`: device polling (pending, `slow_down`, expired, denied) passes
+  under `make sanitize`; `expires_in` is a hard stop.
+- `0.5.1`: the secret commands and the keyring round trip pass where
+  `secret-tool` is installed; the record stays on stdin.
+- `0.5.2`: the JSON schema passes and tokens never appear in the output.
 
 ## Dependencies
 

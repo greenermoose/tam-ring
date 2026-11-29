@@ -1,8 +1,9 @@
-# P01: Foundation and configuration
+# P01: Foundation and configuration (0.1.x)
 
 - **Phase:** PH01
-- **Status:** done (0.1.0, commit 914731e; Fred tried it 2026-11-28)
-- **Versions:** 0.1.0
+- **Status:** done (0.1.x, shipped as 0.1.0, commit 914731e; Fred tried it
+  2026-11-28)
+- **Versions:** 0.1.0, 0.1.1, 0.1.2
 
 ## Goal
 
@@ -11,7 +12,10 @@ Build system, tests, the `tam-ring.ini` configuration model and
 
 ## Versions
 
-- **0.1.0:**
+The three rows below describe slices of the single shipped version
+`0.1.0`; only that version got a commit, a `VERSION` bump and Fred's try.
+
+- **0.1.0 — build harness and CLI:**
   - `Makefile`: `all`, `test`, `sanitize` (ASan and UBSan), `install`,
     `uninstall`, `clean`; `PREFIX` defaults to `$HOME/.local`; C17 with
     `-Wall -Wextra -Wpedantic -Werror`; libtam 0.15.0 or later found
@@ -19,6 +23,7 @@ Build system, tests, the `tam-ring.ini` configuration model and
   - `tam-ring --version`, `--help`, `-c`/`--config FILE`, `printenv`.
     The startup guard (`tam_install_guard`) runs first, as in every
     Tamlinux command.
+- **0.1.1 — strict configuration:**
   - Config at `$XDG_CONFIG_HOME/tamlinux/tam-ring/tam-ring.ini`
     (`tam_xdg_path`); state directory
     `$XDG_STATE_HOME/tamlinux/tam-ring/`. Neither is created.
@@ -45,6 +50,7 @@ Build system, tests, the `tam-ring.ini` configuration model and
     `_cmd` form together, an endpoint that is not `https://` or has a
     `#fragment` (ideas/pizauth.md), and a `client_secret` in a file that
     group or others can read are all errors that name what is wrong.
+- **0.1.2 — `printenv` and secret hygiene:**
   - `printenv` prints the version, the config path (and whether it was
     found), the state directory and every setting. A `client_secret`
     prints as `(set, hidden)`. A missing config is not an error.
@@ -56,13 +62,14 @@ Build system, tests, the `tam-ring.ini` configuration model and
 
 ## Acceptance
 
-- `make`, `make test` and `make sanitize` pass with no warnings.
-- `tests/test_config.c` covers a valid config and each error class;
-  `tests/cli.sh` checks `--version` against `VERSION`, `printenv` with
-  temporary XDG directories, that a secret never appears in the output,
-  that a readable secret config is refused, and that `readelf -d` lists
-  only libc.
-- Fred has run `build/tam-ring -c sandbox/tam-ring.ini printenv`.
+- `0.1.0`: `make`, `make test` and `make sanitize` pass with no warnings;
+  `tests/cli.sh` checks `--version` against `VERSION`.
+- `0.1.1`: `tests/test_config.c` covers a valid config and each error
+  class; `tests/cli.sh` checks that a readable secret config is refused.
+- `0.1.2`: `tests/cli.sh` checks `printenv` with temporary XDG
+  directories, that a secret never appears in the output, and that
+  `readelf -d` lists only libc. Fred has run
+  `build/tam-ring -c sandbox/tam-ring.ini printenv`.
 
 ## Dependencies
 
