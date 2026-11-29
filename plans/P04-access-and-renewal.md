@@ -45,3 +45,11 @@ Runtime `curl`, as P02.
 
 - Whether to log refreshes with `syslog(3)` as oama does
   (ideas/oama.md, "consider").
+- Whether tam-ring also stores app passwords (for Fred to decide). Yahoo,
+  Zoho, Fastmail, iCloud and most providers other than Google and
+  Microsoft sign IMAP and SMTP in with an app password, not OAuth2. A
+  `kind = password` account would keep the password gpg-encrypted in the
+  same store, and `tam-ring access <account>` would print it, so
+  `mbsync` and `msmtp` use one credential command for every account
+  (tam-clif `arch/accounts-and-sync.md`). Without it, those accounts use
+  a separate password command such as `gpg --decrypt`.
