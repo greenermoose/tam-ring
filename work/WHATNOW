@@ -3,7 +3,7 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-11-28, with W4
+Updated: 2026-11-29, with W5
 
 
 STATE
@@ -17,6 +17,9 @@ STATE
 
   Decided 2026-11-28: gpg is the default backend and age is refused
   (P02); the browser login (PH03) comes before the device login (PH05).
+  Decided 2026-11-29: tam-ring stores app passwords too (W5): a
+  kind = password account, set with tam-ring password and printed by
+  tam-ring access (plans/P04-access-and-renewal.md, 0.4.1).
 
 
 NEXT
@@ -41,7 +44,8 @@ NEXT
      Tests: a fake provider through fake curl, a state mismatch, the
      listener deadline. Done when P03's acceptance passes under make
      sanitize.
-  2. Then PH04 (access, renew), PH05 and PH06, one plan at a time.
+  2. Then PH04: access and renew (0.4.0), then password accounts
+     (0.4.1). Then PH05 and PH06, one plan at a time.
 
 
 WAITING FOR FRED
@@ -49,6 +53,9 @@ WAITING FOR FRED
   - Try 0.2.0: make test (it runs gpg with a throwaway key, never
     yours), then add gpg_recipient to [storage] in his tam-ring.ini and
     run build/tam-ring printenv. PH02 is done when he has.
+  - Whether password accounts (0.4.1) should come before PH03: they
+    need no browser login and make Yahoo and Zoho work sooner (P04 open
+    point).
   - Whether to fix B1 and B2 in libtam: a wipe option for tam_exec and
     tam_ini. It is a libtam change, so it waits for his word.
 
@@ -64,5 +71,7 @@ WATCH OUT
     (tam_str, realloc) leave copies behind.
   - make test must not read sandbox/ or the user's gpg keys.
   - Only libc may be linked dynamically; tests/cli.sh checks it.
+  - An app password is a secret like a token: never on argv, in the
+    environment, in error messages or in printenv output.
   - This repository is public: no credentials, session IDs,
     home-directory paths or private references in any file.

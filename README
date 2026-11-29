@@ -1,8 +1,9 @@
 TAM-RING - OAUTH2 CREDENTIAL MANAGER
 
-tam-ring supplies OAuth2 access tokens (XOAUTH2 / OAUTHBEARER) to
-terminal mail and command-line tools such as tam-clif, mbsync (isync),
-msmtp and neomutt. It is written in C17 with libtam
+tam-ring supplies OAuth2 access tokens (XOAUTH2 / OAUTHBEARER), and
+app passwords for providers without OAuth2, to terminal mail and
+command-line tools such as tam-clif, mbsync (isync), msmtp and
+neomutt. It is written in C17 with libtam
 (https://github.com/greenermoose/libtam), runs only when called, and
 needs no language runtime and no background daemon.
 
@@ -68,6 +69,7 @@ COMMANDS
 
     tam-ring authorize <account> [--device] [--nohint]   (0.3.0, 0.5.0)
     tam-ring access <account>                            (0.4.0)
+    tam-ring password <account>                          (0.4.1)
     tam-ring renew <account>                             (0.4.0)
     tam-ring show <account> [--json]                     (0.5.0)
     tam-ring dump, tam-ring restore                      (1.0.0)
@@ -91,6 +93,10 @@ CONFIGURATION
   The file is checked strictly: an unknown or repeated key is an error.
   A client_secret written in the file needs the file closed to group and
   others (chmod 600); client_secret_cmd keeps it out of the file.
+
+  Planned: kind = password in an account section stores an app password
+  (for providers without OAuth2) instead of tokens; tam-ring password
+  sets it and tam-ring access prints it (0.4.1).
 
   Planned use:
 

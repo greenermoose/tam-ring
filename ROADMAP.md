@@ -17,7 +17,7 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 | **PH01** | 0.1.0 | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Done (2026-11-28) |
 | **PH02** | 0.2.0 | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | In progress |
 | **PH03** | 0.3.0 | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
-| **PH04** | 0.4.0 | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
+| **PH04** | 0.4.x | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets, app-password accounts | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
 | **PH05** | 0.5.0 | Device code flow (RFC 8628), `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
 | **PH06** | 1.0.0 | Hooks with deadlines, `dump`/`restore`, wiping audit, security review, man page | [P06-hardening.md](plans/P06-hardening.md) | Planned |
 
@@ -37,6 +37,12 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 - **Browser login before device login (2026-11-28):** PH03's browser
   flow comes before PH05's device flow, because Gmail needs the browser
   flow (`plans/P05-device-flow-and-keyring.md`).
+- **tam-ring stores app passwords too (2026-11-29):** most providers
+  other than Google and Microsoft (Yahoo, Zoho, Fastmail, iCloud) sign
+  mail programs in with an app password. A `kind = password` account
+  keeps it gpg-encrypted in the same store, and `tam-ring access` prints
+  it, so `mbsync` and `msmtp` use one credential command for every
+  account (`plans/P04-access-and-renewal.md`, 0.4.1).
 
 ## Phases and milestones
 
@@ -58,11 +64,12 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 | --- | --- | --- |
 | **0.3.0** | PKCE `S256`, constant-time `state` check, loopback or `http_listen` callback with a deadline, `--nohint`, code exchange into the store, `client_*_cmd` | Planned |
 
-### Phase PH04: Transparent access, renewal, and presets (0.4.0) — [P04-access-and-renewal.md](plans/P04-access-and-renewal.md)
+### Phase PH04: Transparent access, renewal, presets, and app passwords (0.4.x) — [P04-access-and-renewal.md](plans/P04-access-and-renewal.md)
 
 | Version | Milestone | Status |
 | --- | --- | --- |
 | **0.4.0** | `access` with `refresh_before_expiry`, `renew`, two error exit classes, `google`/`microsoft` presets with `auth_uri_fields` | Planned |
+| **0.4.1** | Password accounts: `kind = password`, `tam-ring password <account>` stores an app password read without echo, `access` prints it | Planned |
 
 ### Phase PH05: Device code flow, secret commands, and keyring (0.5.0) — [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md)
 

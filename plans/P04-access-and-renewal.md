@@ -1,12 +1,13 @@
-# P04: Transparent access, renewal, and provider presets
+# P04: Transparent access, renewal, provider presets, and app passwords
 
 - **Phase:** PH04
 - **Status:** not started (target version 0.4.0)
-- **Versions:** 0.4.0
+- **Versions:** 0.4.0, 0.4.1
 
 ## Goal
 
-Make `tam-ring access <account>` reliable for daily mail sync.
+Make `tam-ring access <account>` reliable for daily mail sync, for
+OAuth2 accounts and app-password accounts alike.
 
 ## Versions
 
@@ -24,11 +25,31 @@ Make `tam-ring access <account>` reliable for daily mail sync.
     `token_uri`, default `scopes` and `auth_uri_fields` (for example
     Google's `access_type=offline`), with `tenant` for Microsoft.
     `auth_uri_fields` may not set a field tam-ring sets itself.
+- **0.4.1 (password accounts, decided 2026-11-29):**
+  - `kind = oauth2 | password` in `[account.<name>]`, default `oauth2`,
+    so existing files keep working. A password account refuses every
+    OAuth2 key (`auth_uri`, `token_uri`, `client_*`, `scopes`,
+    `redirect_uri`, `login_hint`, `provider`).
+  - `tam-ring password <account>` reads the app password from the
+    terminal with echo off (or from stdin when it is not a terminal),
+    asks twice on a terminal, and writes it gpg-encrypted to
+    `<account>.state` under the account lock, as P02's store does for
+    tokens. Never from `argv` or the environment.
+  - `tam-ring access <account>` prints the stored password and exits 0;
+    with none stored it exits with the needs-a-new-login status, so
+    callers tell the user to run `tam-ring password <account>`.
+  - `renew` and `authorize` on a password account are usage errors.
+    `printenv` (and later `show`) say whether a password is stored,
+    never what it is.
+  - The password is wiped from memory like a token (`ring_wipe`).
 
 ## Acceptance
 
 - Expiry, early refresh, kept refresh token, both error classes and the
   presets pass against fake curl under `make sanitize`.
+- Password accounts: store, replace, access, missing password, OAuth2
+  keys refused, and no password in `argv`, stderr or `printenv` output,
+  under `make sanitize` with a throwaway gpg key.
 - Fred uses `access` from mbsync or msmtp for one account.
 
 ## Dependencies
@@ -45,11 +66,5 @@ Runtime `curl`, as P02.
 
 - Whether to log refreshes with `syslog(3)` as oama does
   (ideas/oama.md, "consider").
-- Whether tam-ring also stores app passwords (for Fred to decide). Yahoo,
-  Zoho, Fastmail, iCloud and most providers other than Google and
-  Microsoft sign IMAP and SMTP in with an app password, not OAuth2. A
-  `kind = password` account would keep the password gpg-encrypted in the
-  same store, and `tam-ring access <account>` would print it, so
-  `mbsync` and `msmtp` use one credential command for every account
-  (tam-clif `arch/accounts-and-sync.md`). Without it, those accounts use
-  a separate password command such as `gpg --decrypt`.
+- Whether 0.4.1 should come before PH03, since password accounts need
+  no browser login and would make Yahoo and Zoho work sooner.
