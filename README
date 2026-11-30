@@ -13,7 +13,7 @@ account), the curl client and the token-response reader are built and
 tested; the commands that use them, authorize (0.3.0) and access and
 renew (0.4.0), come next (ROADMAP.md).
 
-Follows the tam-idol 1.5.0 standard.
+Follows the tam-idol 1.5.1 standard.
 
 
 DESIGN
@@ -48,7 +48,7 @@ BUILD AND TRY
     make test
     make sanitize
     build/tam-ring --version
-    build/tam-ring -c sandbox/tam-ring.ini printenv
+    build/tam-ring -c playpen/tam-ring.ini printenv
     build/tam-ring printenv
 
   make install and make uninstall use PREFIX (default $HOME/.local);
@@ -81,7 +81,7 @@ CONFIGURATION
 
   $XDG_CONFIG_HOME/tamlinux/tam-ring/tam-ring.ini
       [storage], [general] and one [account.<name>] per account.
-      sandbox/tam-ring.ini shows every section; plans/P01-foundation.md
+      playpen/tam-ring.ini shows every section; plans/P01-foundation.md
       lists every key and arch/data-structures.md the rules for each.
   $XDG_STATE_HOME/tamlinux/tam-ring/
       <account>.state, the gpg-encrypted tokens, and <account>.lock.
@@ -109,7 +109,7 @@ WHERE THINGS ARE
 
   src/             the source: main.c, config.c, printenv.c, secret.c
   tests/           what make test runs
-  sandbox/         an example config to try by hand
+  playpen/         an example config to try by hand
   tools/           pull-references, for the reference clones
   arch/            principles, data structures, dependencies, and the
                    oama and pizauth evaluations
