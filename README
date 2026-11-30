@@ -39,7 +39,7 @@ DESIGN
 
 BUILD AND TRY
 
-  Needs a C17 compiler, GNU Make, pkg-config and libtam 0.15.0 or later
+  Needs a C17 compiler, GNU Make, pkg-config and libtam 0.20.7 or later
   (installed with its pkg-config file, by default in $HOME/.local). At
   run time it needs curl and gpg. make test uses a fake curl, and runs
   gpg with a throwaway key in a temporary GNUPGHOME, never your keys.

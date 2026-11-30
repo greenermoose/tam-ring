@@ -3,10 +3,13 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-11-29, with W5
+Updated: 2026-11-30, with the libtam 0.20.7 upgrade (libtam work/W36)
 
 
 STATE
+
+  0.2.1 on dev: built and tested against libtam 0.20.7, which is
+  now the floor (libtam work/W36).
 
   Version 0.2.0 on branch dev; follows tam-idol 1.5.0. PH01 is done
   (Fred tried 0.1.0). PH02 is built and waits for Fred to try it: the

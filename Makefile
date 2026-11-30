@@ -16,7 +16,7 @@ VERSION := $(shell tr -d '[:space:]' < VERSION)
 
 # libtam, linked statically (it ships only libtam.a). 0.15.0 or later:
 # from that version tam.h leaves feature macros to the program.
-LIBTAM_MIN = 0.15.0
+LIBTAM_MIN = 0.20.7
 export PKG_CONFIG_PATH := $(HOME)/.local/lib/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
 ifeq ($(filter clean uninstall,$(MAKECMDGOALS)),)
 LIBTAM_OK := $(shell $(PKG_CONFIG) --atleast-version=$(LIBTAM_MIN) libtam 2>/dev/null && echo yes)

@@ -4,7 +4,7 @@
 built on `libtam`, combining `oama`'s zero-daemon CLI model with
 `pizauth`'s operational controls.
 
-- **Current version:** `0.2.0` (branch `dev`)
+- **Current version:** `0.2.1` (branch `dev`)
 - **Progress:** 1 of 6 phases done (PH01). PH02 (0.2.x, the token store)
   is built and waits for Fred to try it; PH03 is next.
 - **Versioning:** Semantic versioning; before `1.0.0` the minor marks a
