@@ -1,0 +1,55 @@
+W8 AUTHORIZATION URL AND AUTHORIZE
+
+Date: 2026-12-01
+AI harness: opencode 2.4.3
+AI model: Big Pickle
+Commits: and the commit that updates this record
+
+GUIDANCE
+
+  Fred: "do the next work slice of tam-ring"
+  Fred: "make it so"
+
+DONE
+
+  - 0.3.2 (PH03): src/authorize.c. ring_auth_url builds the URL in one
+    buffer of its exact size, at most 16 KiB, with RFC 3986
+    percent-encoding and an uppercase hex escape for every byte outside
+    the unreserved set. It sends response_type, client_id, redirect_uri
+    built from the listener's bound address and path, scope, state, the
+    S256 challenge and method, and login_hint unless --nohint. It uses
+    ? or & after auth_uri as needed and never puts a secret in the URL.
+  - ring_authorize makes PKCE and state, binds the listener, prints the
+    URL once and flushes it before waiting, maps a timeout, state
+    mismatch or provider error to status 1 on stderr, and wipes the
+    verifier and the callback code. On a received code it stops: no
+    token is stored until 0.3.3. main.c parses
+    `authorize <account> [--nohint]`; usage errors exit 2.
+  - tests/test_authorize.c checks the exact URL against a configured
+    account, encoded scopes and hint, the bound port, an existing query,
+    --nohint, the size refusal and account lookup. tests/cli.sh drives
+    three real loopback callbacks with curl: a code, a provider error
+    and a wrong state, plus the usage errors and the client_id_cmd
+    limitation.
+  - VERSION 0.3.2; Makefile lists; README, ROADMAP, plans/P03,
+    arch/data-structures.md and WHATNOW updated.
+
+FAILED
+
+  - test_authorize.c first used struct ring_pkce without including
+    pkce.h, which authorize.h only forward-declares; -Werror caught it.
+  - The existing-query test first assigned a string literal to a
+    config-owned pointer; it now uses strdup and restores the pointer
+    before the config is freed.
+  - cli.sh first read stale output under the slower sanitized build:
+    the background child had not truncated out/ before wait_url ran, so
+    url_port found no port and the test waited out the listener
+    deadline. start_authorize now clears out/ and err/ before the spawn,
+    and a missing URL or port kills the child instead of waiting five
+    minutes. make test and make sanitize both pass.
+
+HANDOFF
+
+  - 0.3.3 next: exchange the code through ring_http_post_form and the
+    P02 pieces under the account lock, with client_id_cmd and
+    client_secret_cmd through tam_exec; see WHATNOW.

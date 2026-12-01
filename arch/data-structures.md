@@ -1,10 +1,11 @@
 # Data structures
 
-As built in 0.3.0. The headers in `src/` are the source of truth.
+As built in 0.3.2. The headers in `src/` are the source of truth.
 
 ## The modules
 
     src/main.c       argument parsing, the startup guard, printenv
+    src/authorize.c  the authorization URL and the authorize command
     src/config.c     reading and checking tam-ring.ini
     src/printenv.c   printing a config with secrets hidden
     src/secret.c     ring_wipe and ring_secret_free
@@ -16,10 +17,10 @@ As built in 0.3.0. The headers in `src/` are the source of truth.
     src/pkce.c       PKCE verifier and challenge, and the state
     src/listen.c     the one-shot callback listener
 
-No command uses the store, curl or the reader yet: `access` and `renew`
-(P04) and `authorize` (P03) will. 0.3.0 added PKCE and the state value;
-0.3.1 added the callback listener. `authorize` itself is built in 0.3.2
-to 0.3.4.
+The store, curl and the reader wait for the token exchange: `access`
+and `renew` (P04) and the second half of `authorize` (P03) will use them.
+0.3.0 added PKCE and the state value, 0.3.1 added the callback listener,
+and 0.3.2 added the authorization URL and the first `authorize` command.
 
 ## struct ring_config
 
@@ -164,6 +165,26 @@ returns `RING_LISTEN_OAUTH_ERROR`; one with `code` returns
 Query values are form-decoded (`+` as a space, `%XX` bytes, a NUL
 refused) and each callback key may appear once. The pages are fixed
 text and reflect nothing from the request.
+
+## The authorization URL
+
+`ring_auth_url` builds the URL in one buffer of exactly its final size,
+at most `RING_AUTH_URL_MAX` (16 KiB). It uses `?` or `&` after
+`auth_uri` as needed and percent-encodes each value (RFC 3986, uppercase
+hex, unreserved bytes unchanged). It sends `response_type=code`,
+`client_id`, `redirect_uri`, `scope` (when set), `state`, the S256
+`code_challenge` and method, and `login_hint` unless `--nohint`. Neither
+`client_secret` nor the verifier goes into the URL.
+
+`redirect_uri` is built from the address and path that
+`ring_listen_open` reports, so its port is the one actually bound,
+whether the kernel chose it or `http_listen` named it.
+
+`ring_authorize` makes PKCE and `state`, binds the listener, prints the
+URL once and flushes it, then waits. A received code is wiped and no
+token is stored until 0.3.3. A timeout, a state mismatch or a provider
+error is reported on stderr with status 1; provider text is limited to
+printable characters before it is shown.
 
 ## ring_http_post_form
 

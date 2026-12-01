@@ -3,19 +3,21 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-01, with 0.3.1 (W7)
+Updated: 2026-12-01, with 0.3.2 (W8)
 
 STATE
 
-  Version 0.3.1 on branch dev; follows tam-idol 1.5.1. PH01 is done
+  Version 0.3.2 on branch dev; follows tam-idol 1.5.1. PH01 is done
   (Fred tried 0.1.0). PH02 is built and waits for Fred to try it: the
   gpg-encrypted token store with a per-account lock file, the curl
   client, the token-response reader and the record merge rule, all
   tested under make test and make sanitize (W4). PH03 is under way:
-  0.3.0 (W6) added PKCE and the state value (src/pkce.c), and 0.3.1
-  (W7) added the one-shot loopback callback listener (src/listen.c),
-  both tested. No command uses any of it yet; printenv shows
-  gpg_recipient and each account's stored state.
+  0.3.0 (W6) added PKCE and the state value (src/pkce.c), 0.3.1 (W7)
+  added the one-shot loopback callback listener (src/listen.c), and
+  0.3.2 (W8) added src/authorize.c and the authorize command: it prints
+  the URL, waits and reports the callback, but stops before the
+  exchange. All three are tested; printenv still shows gpg_recipient
+  and each account's stored state.
 
   Decided 2026-11-28: gpg is the default backend and age is refused
   (P02); the browser login (PH03) comes before the device login (PH05).
@@ -27,27 +29,16 @@ STATE
 
 NEXT
 
-  1. PH03 / plans/P03-authorize-and-pkce.md (0.3.2), the authorization
-     URL and the command that prints it:
-     a. Build the URL in one exact buffer from auth_uri, client_id,
-        scopes, redirect_uri (its port replaced by the listener's bound
-        port when the config names none), state, code_challenge and
-        code_challenge_method=S256, plus login_hint unless --nohint.
-        Percent-encode every value; refuse a field that will not fit.
-     b. `tam-ring authorize <account> [--nohint]` in main.c: find the
-        account, open the listener, print the URL once on stdout, wait,
-        and report a timeout, a state mismatch or a provider error on
-        stderr with exit status 1. Stop before the code exchange until
-        0.3.3.
-     c. Tests: the URL carries the configured fields and the listener's
-        port, --nohint leaves login_hint out, and cli.sh covers the
-        usage errors.
-  2. 0.3.3: exchange the code through ring_http_post_form and the P02
-     pieces under the account lock, with client_id_cmd and
-     client_secret_cmd through tam_exec and a deadline.
-  3. 0.3.4: a full authorize against a fake provider and fake curl,
+  1. PH03 / plans/P03-authorize-and-pkce.md (0.3.3), the code exchange:
+     a. Exchange the callback code through ring_http_post_form and the
+        P02 record and store pieces under the account lock.
+     b. Run client_id_cmd and client_secret_cmd through tam_exec with a
+        deadline; wipe their results after use.
+     c. Extend ring_authorize to store the tokens after a successful
+        wait, so `authorize <account>` finishes the login.
+  2. 0.3.4: a full authorize against a fake provider and fake curl,
      the state mismatch and the listener deadline under make sanitize.
-  4. Then PH04: access and renew (0.4.0), then password accounts
+  3. Then PH04: access and renew (0.4.0), then password accounts
      (0.4.1). Then PH05 and PH06, one plan at a time.
 
 
@@ -56,8 +47,11 @@ WAITING FOR FRED
   - Try 0.2.0: make test (it runs gpg with a throwaway key, never
     yours), then add gpg_recipient to [storage] in his tam-ring.ini and
     run build/tam-ring printenv. PH02 is done when he has.
-  - Nothing to try for 0.3.0 or 0.3.1: they add no command. The first
-    visible change comes with authorize in 0.3.2.
+  - Try 0.3.2: add an [account.<name>] section with auth_uri,
+    token_uri, client_id and redirect_uri to his tam-ring.ini, then
+    run build/tam-ring authorize <account>. It prints a URL to open in
+    a browser and reports the callback, but stores no token yet
+    (0.3.3). --nohint leaves login_hint out of the URL.
   - Whether to fix B1 and B2 in libtam: a wipe option for tam_exec and
     tam_ini. It is a libtam change, so it waits for his word.
 

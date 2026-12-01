@@ -1,7 +1,7 @@
 # P03: Interactive authorization and PKCE (0.3.x)
 
 - **Phase:** PH03
-- **Status:** 0.3.1 built (2026-12-01); 0.3.2 is next
+- **Status:** 0.3.2 built (2026-12-01); 0.3.3 is next
   (target versions 0.3.0–0.3.4)
 - **Versions:** 0.3.0, 0.3.1, 0.3.2, 0.3.3, 0.3.4
 
@@ -45,7 +45,9 @@ Each row below is its own version, landed in the order shown.
 - `0.3.1`: the listener deadline ends the wait and unrelated requests
   (for example a favicon) are answered without ending the flow.
 - `0.3.2`: the printed URL carries the configured fields, and omits
-  `login_hint` with `--nohint`.
+  `login_hint` with `--nohint`; `tests/test_authorize.c` and
+  `tests/cli.sh` check both, plus the listener port and the callback
+  outcomes.
 - `0.3.3`: the exchanged tokens land in the store under the account
   lock, with `client_*_cmd` results wiped after use.
 - `0.3.4`: a full authorize against a fake provider and fake curl passes

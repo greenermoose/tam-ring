@@ -104,6 +104,110 @@ has out "config = $t/other.ini"
 has out "client_secret_cmd = pass show oauth/example"
 run 0 --config="$t/other.ini" printenv
 
+# authorize 0.3.2: print the URL, take a loopback callback, stop before
+# the exchange. curl is already a runtime dependency; --disable keeps a
+# user's curlrc out of the test.
+cat >"$cfg" <<'EOF'
+[account.work]
+auth_uri = https://auth.example.com/authorize
+token_uri = https://auth.example.com/token
+client_id = id-123
+scopes = mail.read offline_access
+redirect_uri = http://127.0.0.1/cb
+login_hint = user@example.com
+EOF
+
+run 2 authorize
+has err "authorize needs an account"
+run 2 authorize --nohint
+run 2 authorize work extra
+has err "authorize takes one account"
+run 2 authorize --bogus work
+run 1 authorize nobody
+has err "no account 'nobody'"
+cat >"$t/cmd.ini" <<'EOF'
+[account.cmd]
+auth_uri = https://auth.example.com/authorize
+token_uri = https://auth.example.com/token
+client_id_cmd = pass show oauth/id
+EOF
+run 1 -c "$t/cmd.ini" authorize cmd
+has err "client_id_cmd comes in 0.3.3"
+
+wait_url() {
+	n=0
+	while [ ! -s "$t/out" ] && [ "$n" -lt 50 ]; do
+		sleep 0.1
+		n=$((n + 1))
+	done
+	if [ ! -s "$t/out" ]; then
+		kill "$pid" 2>/dev/null || :
+		fail "authorize printed no URL: $(cat "$t/err")"
+		return 1
+	fi
+}
+
+url_field() {
+	sed -n "s/.*[?&]$1=\\([^&]*\\).*/\\1/p" "$t/out"
+}
+
+url_port() {
+	sed -n 's/.*redirect_uri=http%3A%2F%2F127\.0\.0\.1%3A\([0-9][0-9]*\)%2Fcb.*/\1/p' "$t/out"
+}
+
+start_authorize() {
+	# Clear these here: a slow (sanitized) child may not truncate them
+	# before wait_url runs, and stale output has no port to call back.
+	: >"$t/out"
+	: >"$t/err"
+	HOME="$t/home" XDG_CONFIG_HOME="$t/config" XDG_STATE_HOME="$t/state" \
+		"$bin" -c "$cfg" authorize "$@" >"$t/out" 2>"$t/err" &
+	pid=$!
+}
+
+callback() {
+	port=$(url_port)
+	if [ -z "$port" ]; then
+		kill "$pid" 2>/dev/null || :
+		fail "no listener port in the URL"
+		return 1
+	fi
+	curl --disable --silent --show-error --max-time 5 --noproxy '*' \
+		-o /dev/null "http://127.0.0.1:$port/cb?$1" ||
+		fail "callback curl failed: $1"
+}
+
+start_authorize work
+wait_url
+has out "https://auth.example.com/authorize?response_type=code"
+has out "redirect_uri=http%3A%2F%2F127.0.0.1%3A"
+has out "scope=mail.read%20offline_access"
+has out "login_hint=user%40example.com"
+lacks out "code_verifier"
+state=$(url_field state)
+[ -n "$state" ] || fail "no state in the URL"
+callback "state=$state&code=test-code"
+wait "$pid"; rc=$?
+[ "$rc" -eq 0 ] || fail "authorize exited $rc: $(cat "$t/err")"
+has err "tokens are not stored yet"
+
+start_authorize --nohint work
+wait_url
+lacks out "login_hint="
+state=$(url_field state)
+callback "state=$state&error=access_denied&error_description=User+denied"
+wait "$pid"; rc=$?
+[ "$rc" -eq 1 ] || fail "provider error exited $rc: $(cat "$t/err")"
+has err "provider refused sign-in: access_denied"
+has err "User denied"
+
+start_authorize work
+wait_url
+callback "state=wrong-state&code=test-code"
+wait "$pid"; rc=$?
+[ "$rc" -eq 1 ] || fail "state mismatch exited $rc: $(cat "$t/err")"
+has err "state did not match"
+
 # Only libc is linked dynamically.
 if [ "${TAM_RING_SANITIZE:-}" != 1 ] && command -v readelf >/dev/null; then
 	needed=$(readelf -d "$bin" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p')
