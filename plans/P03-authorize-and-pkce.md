@@ -1,7 +1,7 @@
 # P03: Interactive authorization and PKCE (0.3.x)
 
 - **Phase:** PH03
-- **Status:** 0.3.0 built (2026-12-01); 0.3.1 is next
+- **Status:** 0.3.1 built (2026-12-01); 0.3.2 is next
   (target versions 0.3.0–0.3.4)
 - **Versions:** 0.3.0, 0.3.1, 0.3.2, 0.3.3, 0.3.4
 

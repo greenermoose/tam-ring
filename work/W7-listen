@@ -1,0 +1,41 @@
+W7 ONE-SHOT CALLBACK LISTENER
+
+Date: 2026-12-01
+AI harness: opencode 2.4.3
+AI model: Big Pickle
+Commits: and the commit that updates this record
+
+GUIDANCE
+
+  Fred: "do 0.3.1"
+
+DONE
+
+  - 0.3.1 (PH03): src/listen.c. ring_listen_open binds loopback only
+    (http_listen, else the redirect_uri port, else port 0) and keeps
+    the socket; the bound address goes back for the callback URL.
+    ring_listen_wait polls to a deadline, takes one connection at a
+    time, caps a request at 8 KiB, answers a favicon or another path
+    and keeps waiting, refuses a callback whose state is missing or
+    wrong with a 400 page (it ends the flow, so a forged request cannot
+    burn the deadline), and returns the code or the provider's error.
+  - tests/test_listen.c: a percent-encoded code, the deadline and the
+    one-shot close, favicon then callback, a changed state, error and
+    error_description, a bad escape that keeps waiting, a fixed
+    http_listen port a second bind cannot take, the redirect_uri port,
+    IPv6 ::1, and the refusals.
+  - VERSION 0.3.1; Makefile lists; arch/data-structures.md, ROADMAP,
+    plans/P03 and the README status; WHATNOW.
+
+FAILED
+
+  - accept4 needs _GNU_SOURCE, which this repository does not set;
+    accept() then fcntl(FD_CLOEXEC) does the same with POSIX calls.
+  - The fixed-port test passed a printf format where the redirect_uri
+    goes, so the port never appeared; it now formats the string.
+
+HANDOFF
+
+  - 0.3.2 next: the authorization URL, printed for the user, built with
+    the listener's bound address; see WHATNOW.
+  - authorize is wired into main.c in 0.3.2 and 0.3.3.

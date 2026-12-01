@@ -14,10 +14,12 @@ As built in 0.3.0. The headers in `src/` are the source of truth.
     src/store.c      the lock file and the encrypted state file
     src/http.c       HTTPS form posts through curl
     src/pkce.c       PKCE verifier and challenge, and the state
+    src/listen.c     the one-shot callback listener
 
 No command uses the store, curl or the reader yet: `access` and `renew`
 (P04) and `authorize` (P03) will. 0.3.0 added PKCE and the state value;
-`authorize` itself is built in 0.3.1 to 0.3.4.
+0.3.1 added the callback listener. `authorize` itself is built in 0.3.2
+to 0.3.4.
 
 ## struct ring_config
 
@@ -133,6 +135,35 @@ the RFC 7636 appendix B vector passes (`tests/test_pkce.c`).
 characters, never repeating it in the message. `ring_pkce_free` wipes
 the verifier and empties the struct; `ring_state_matches` compares the
 callback's state with `tam_timingsafe_eq`, after a length check.
+
+## struct ring_listen and struct ring_callback
+
+    fd          the listening socket, or -1
+    address     "127.0.0.1:43210" or "[::1]:43210", for redirect_uri
+    path        the callback path from redirect_uri, "/" by default
+
+`ring_listen_open` binds loopback only (`127.0.0.1`, `localhost` or
+`::1`). `http_listen`, when set, gives the address and port; otherwise
+an explicit `redirect_uri` port is used, and otherwise the kernel picks
+one (port 0). The socket is created with `SOCK_CLOEXEC` and
+`SO_REUSEADDR`, which does not let a second listener share the port, and
+it is closed when a wait returns, so nothing can take the port in
+between.
+
+`ring_listen_wait` polls until the deadline, accepts a connection, and
+reads the request line and headers into an 8192-byte buffer. Only a GET
+on the `redirect_uri` path is a callback. Another path (a favicon), a
+bad query escape, a missing `code`, or a method other than GET gets a
+400, 404 or 431 page and the wait goes on. A callback whose `state` is
+missing or does not match ends the flow with
+`RING_LISTEN_STATE_MISMATCH` and a 400 page, so a forged request cannot
+make the user wait out the deadline. A matching callback with `error`
+returns `RING_LISTEN_OAUTH_ERROR`; one with `code` returns
+`RING_LISTEN_OK`, and `ring_callback_free` wipes the code.
+
+Query values are form-decoded (`+` as a space, `%XX` bytes, a NUL
+refused) and each callback key may appear once. The pages are fixed
+text and reflect nothing from the request.
 
 ## ring_http_post_form
 

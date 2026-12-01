@@ -7,11 +7,12 @@ neomutt. It is written in C17 with libtam
 (https://github.com/greenermoose/libtam), runs only when called, and
 needs no language runtime and no background daemon.
 
-Status: 0.3.0. "tam-ring printenv" reads and checks tam-ring.ini and
+Status: 0.3.1. "tam-ring printenv" reads and checks tam-ring.ini and
 shows the result. Inside, the token store (gpg-encrypted, locked per
-account), the curl client, the token-response reader and the PKCE and
-state values are built and tested; the authorize command itself
-(0.3.1-0.3.4), and access and renew (0.4.0), come next (ROADMAP.md).
+account), the curl client, the token-response reader, the PKCE and
+state values, and the one-shot loopback callback listener are built and
+tested; the authorize command itself (0.3.2-0.3.4), and access and
+renew (0.4.0), come next (ROADMAP.md).
 
 Follows the tam-idol 1.5.1 standard.
 
