@@ -3,20 +3,18 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-11-30, with the libtam 0.20.7 upgrade (libtam work/W36)
-
+Updated: 2026-12-01, with 0.3.0 (W6)
 
 STATE
 
-  0.2.1 on dev: built and tested against libtam 0.20.7, which is
-  now the floor (libtam work/W36).
-
-  Version 0.2.0 on branch dev; follows tam-idol 1.5.0. PH01 is done
+  Version 0.3.0 on branch dev; follows tam-idol 1.5.1. PH01 is done
   (Fred tried 0.1.0). PH02 is built and waits for Fred to try it: the
   gpg-encrypted token store with a per-account lock file, the curl
   client, the token-response reader and the record merge rule, all
-  tested under make test and make sanitize (W4). No command uses them
-  yet; printenv shows gpg_recipient and each account's stored state.
+  tested under make test and make sanitize (W4). PH03 has started:
+  0.3.0 (W6) adds PKCE and the state value (src/pkce.c), tested with
+  the RFC 7636 vectors. No command uses any of it yet; printenv shows
+  gpg_recipient and each account's stored state.
 
   Decided 2026-11-28: gpg is the default backend and age is refused
   (P02); the browser login (PH03) comes before the device login (PH05).
@@ -28,27 +26,24 @@ STATE
 
 NEXT
 
-  1. PH03 / plans/P03-authorize-and-pkce.md (0.3.0), "tam-ring
-     authorize <account>". In order:
-     a. src/pkce.c: verifier from getrandom, S256 challenge with
-        tam_sha256 and URL-safe tam_b64, a 32-byte state; test with the
-        RFC 7636 appendix B vectors.
-     b. src/listen.c: bind 127.0.0.1 port 0 (or http_listen) and keep
-        the socket; one request, a deadline, a plain reply page; ignore
-        requests that are not the callback (favicon).
-     c. The authorization URL (scopes, redirect_uri, login_hint unless
-        --nohint), printed for the user to open.
-     d. Exchange the code with ring_http_post_form (grant_type
-        authorization_code, code_verifier, client_id, client_secret if
-        any), parse with ring_token_response_parse, build the record
-        with ring_token_from_response, and write it with the store
-        under the account lock.
-     e. client_id_cmd and client_secret_cmd through tam_exec with a
-        deadline (moved here from P05: the exchange needs them).
-     Tests: a fake provider through fake curl, a state mismatch, the
-     listener deadline. Done when P03's acceptance passes under make
-     sanitize.
-  2. Then PH04: access and renew (0.4.0), then password accounts
+  1. PH03 / plans/P03-authorize-and-pkce.md (0.3.1), the one-shot
+     listener. In order:
+     a. src/listen.c: bind 127.0.0.1 port 0 (or http_listen from
+        [general], for ssh -L) and keep the socket until the callback
+        arrives, so no other program can take the port. Close it after
+        one request.
+     b. A deadline ends the wait (poll with a timeout, no alarm), and a
+        plain reply page says the window can be closed.
+     c. Read the request line and headers up to a size cap; answer and
+        ignore a request that is not the callback (a favicon), and keep
+        waiting until the deadline.
+     Tests: the listener deadline, an unrelated request before the
+     callback, and a callback URL naming the expected state.
+  2. Then 0.3.2 (authorization URL with scopes, redirect_uri and
+     login_hint unless --nohint), 0.3.3 (code exchange through the P02
+     pieces under the account lock, client_*_cmd through tam_exec), and
+     0.3.4 (end-to-end against a fake provider and fake curl).
+  3. Then PH04: access and renew (0.4.0), then password accounts
      (0.4.1). Then PH05 and PH06, one plan at a time.
 
 
@@ -57,6 +52,8 @@ WAITING FOR FRED
   - Try 0.2.0: make test (it runs gpg with a throwaway key, never
     yours), then add gpg_recipient to [storage] in his tam-ring.ini and
     run build/tam-ring printenv. PH02 is done when he has.
+  - Nothing to try for 0.3.0: it adds no command. The first visible
+    change comes with authorize in 0.3.2 and 0.3.3.
   - Whether to fix B1 and B2 in libtam: a wipe option for tam_exec and
     tam_ini. It is a libtam change, so it waits for his word.
 
@@ -67,10 +64,13 @@ WATCH OUT
   - Secrets never on argv or in the environment; error messages name
     keys, never values; wipe with ring_wipe or ring_secret_free, and
     wipe a tam_exec result's stdout before freeing it.
+  - A PKCE verifier is a secret until the code exchange: free the
+    struct with ring_pkce_free (it wipes), and never print it. Its
+    encoding is base64url without padding: 43 characters, no + or /.
   - curl always gets --disable first, so ~/.curlrc cannot change it.
   - Build secret text in one buffer of exact size; growing buffers
     (tam_str, realloc) leave copies behind.
-  - make test must not read sandbox/ or the user's gpg keys.
+  - make test must not read playpen/ or the user's gpg keys.
   - Only libc may be linked dynamically; tests/cli.sh checks it.
   - An app password is a secret like a token: never on argv, in the
     environment, in error messages or in printenv output.

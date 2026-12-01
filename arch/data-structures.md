@@ -1,6 +1,6 @@
 # Data structures
 
-As built in 0.2.0. The headers in `src/` are the source of truth.
+As built in 0.3.0. The headers in `src/` are the source of truth.
 
 ## The modules
 
@@ -13,9 +13,11 @@ As built in 0.2.0. The headers in `src/` are the source of truth.
     src/crypt.c      encryption backends (gpg)
     src/store.c      the lock file and the encrypted state file
     src/http.c       HTTPS form posts through curl
+    src/pkce.c       PKCE verifier and challenge, and the state
 
 No command uses the store, curl or the reader yet: `access` and `renew`
-(P04) and `authorize` (P03) will.
+(P04) and `authorize` (P03) will. 0.3.0 added PKCE and the state value;
+`authorize` itself is built in 0.3.1 to 0.3.4.
 
 ## struct ring_config
 
@@ -116,6 +118,21 @@ return a new buffer. The gpg backend runs `gpg --batch --quiet --no-tty
 --encrypt --recipient <gpg_recipient>` and `gpg --batch --quiet --no-tty
 --decrypt`, with the data on stdin and stdout and a 60 second deadline.
 The tests use their own cipher through the same struct.
+
+## struct ring_pkce and the state
+
+    verifier, challenge     both RING_PKCE_LEN (43) characters, plus NUL
+
+A verifier, or a state, is 32 random bytes from `tam_random_bytes`
+(getrandom, no fallback) written as base64url without padding:
+`tam_b64_encode` with `+` as `-`, `/` as `_` and the `=` dropped. The
+challenge is the base64url of the verifier's SHA-256 (`tam_sha256`), so
+the RFC 7636 appendix B vector passes (`tests/test_pkce.c`).
+
+`ring_pkce_challenge` refuses a verifier outside 43 to 128 unreserved
+characters, never repeating it in the message. `ring_pkce_free` wipes
+the verifier and empties the struct; `ring_state_matches` compares the
+callback's state with `tam_timingsafe_eq`, after a length check.
 
 ## ring_http_post_form
 

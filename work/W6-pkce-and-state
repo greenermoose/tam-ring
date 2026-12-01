@@ -1,0 +1,43 @@
+W6 PKCE AND STATE
+
+Date: 2026-12-01
+AI harness: opencode 2.4.3
+AI model: Big Pickle
+Commits: and the commit that updates this record
+
+GUIDANCE
+
+  Fred: "Do the next work slice of tam-ring"
+  Fred: "make it so"
+
+DONE
+
+  - 0.3.0 (PH03): src/pkce.c. A verifier is 32 bytes from
+    tam_random_bytes written as base64url without padding (43
+    characters); its S256 challenge is the same encoding of the
+    verifier's SHA-256; a state is another 32 random bytes; and
+    ring_state_matches compares with tam_timingsafe_eq after a length
+    check. Buffers holding the random bytes, the verifier text, the
+    challenge's encoding and the digest are wiped.
+  - tests/test_pkce.c: the RFC 7636 appendix B vector passes; eight
+    generated pairs and two states have the right shape, differ from
+    each other and re-derive; a one-character state change, a wrong
+    length and NULL are refused; a verifier outside 43 to 128
+    unreserved characters and a small output buffer are errors whose
+    messages never repeat the verifier.
+  - VERSION 0.3.0; Makefile core and test lists; the module line and a
+    struct ring_pkce section in arch/data-structures.md; ROADMAP,
+    plans/P03 and the README status paragraph.
+  - Checked: make test and make sanitize (ASan, UBSan, -Werror) pass,
+    cli.sh included.
+
+FAILED
+
+  - Nothing.
+
+HANDOFF
+
+  - 0.3.1 next: the one-shot loopback listener (src/listen.c), see
+    WHATNOW.
+  - No command uses pkce.c yet: authorize arrives with 0.3.2 and 0.3.3.
+  - PH02 still waits for Fred to try 0.2.0.

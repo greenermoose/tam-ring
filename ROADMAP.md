@@ -4,9 +4,10 @@
 built on `libtam`, combining `oama`'s zero-daemon CLI model with
 `pizauth`'s operational controls.
 
-- **Current version:** `0.2.1` (branch `dev`)
+- **Current version:** `0.3.0` (branch `dev`)
 - **Progress:** 1 of 6 phases done (PH01). PH02 (0.2.x, the token store)
-  is built and waits for Fred to try it; PH03 is next.
+  is built and waits for Fred to try it. PH03 has started: 0.3.0 (PKCE
+  and `state`) is built; 0.3.1 is next.
 - **Versioning:** Semantic versioning; before `1.0.0` the minor marks a
   phase and the patch a milestone within it. `1.0.0` is the
   security-reviewed release.
@@ -17,7 +18,7 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 | --- | --- | --- | --- | --- |
 | **PH01** | 0.1.x | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Done (2026-11-28) |
 | **PH02** | 0.2.x | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | In progress |
-| **PH03** | 0.3.x | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | Planned |
+| **PH03** | 0.3.x | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | In progress (0.3.0 built) |
 | **PH04** | 0.4.x | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets, app-password accounts | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
 | **PH05** | 0.5.x | Device code flow (RFC 8628), `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
 | **PH06** | 0.6.x, 1.0.0 | Hooks with deadlines, wiping audit, security review, man page, `dump`/`restore` | [P06-hardening.md](plans/P06-hardening.md) | Planned |
@@ -78,7 +79,7 @@ All four rows were built on 2026-11-28 inside the one version `0.2.0`
 
 | Version | Milestone | Status |
 | --- | --- | --- |
-| **0.3.0** | PKCE `S256` verifier and challenge from `getrandom`, 32-byte `state`, RFC 7636 vectors | Planned |
+| **0.3.0** | PKCE `S256` verifier and challenge from `getrandom`, 32-byte `state`, RFC 7636 vectors | Built 2026-12-01; waits for Fred |
 | **0.3.1** | One-shot loopback or `http_listen` listener, deadline, callback page, unrelated requests answered and ignored | Planned |
 | **0.3.2** | Authorization URL with scopes, `redirect_uri` and `login_hint` (omitted with `--nohint`), printed for the user to open | Planned |
 | **0.3.3** | Code exchange through the PH02 pieces under the account lock; `client_id_cmd` and `client_secret_cmd` through `tam_exec` with a deadline | Planned |
