@@ -31,8 +31,8 @@ LIBTAM_CFLAGS := $(shell $(PKG_CONFIG) --cflags libtam)
 LIBTAM_LIBS := $(shell $(PKG_CONFIG) --libs libtam)
 LIBTAM_DBUS_CFLAGS := $(shell $(PKG_CONFIG) --cflags libtam-dbus)
 LIBTAM_DBUS_LIBS := $(shell $(PKG_CONFIG) --libs libtam-dbus)
-ATOM_CFLAGS := $(shell $(PKG_CONFIG) --cflags tam-atom)
-ATOM_LIBS := $(shell $(PKG_CONFIG) --libs tam-atom)
+ATOM_CFLAGS := $(if $(wildcard $(ATOM_PREFIX)/include/atom/atom.h),-I$(ATOM_PREFIX)/include,$(shell $(PKG_CONFIG) --cflags tam-atom))
+ATOM_LIBS := $(if $(wildcard $(ATOM_PREFIX)/lib/libatom.a),$(ATOM_PREFIX)/lib/libatom.a,$(shell $(PKG_CONFIG) --libs tam-atom))
 endif
 
 CFLAGS ?= -O2 -g
