@@ -1,11 +1,24 @@
-TAM-RING - OAUTH2 CREDENTIAL MANAGER
+TAM-RING - TAMLINUX AUTHORIZATION AND CREDENTIAL HUB
 
-tam-ring supplies OAuth2 access tokens (XOAUTH2 / OAUTHBEARER), and
-app passwords for providers without OAuth2, to terminal mail and
-command-line tools such as tam-clif, mbsync (isync), msmtp and
-neomutt. It is written in C17 with libtam
-(https://github.com/greenermoose/libtam), runs only when called, and
-needs no language runtime and no background daemon.
+tam-ring provides Tamlinux's native authorization and credential tools
+in C17 on top of libtam (https://github.com/greenermoose/libtam):
+
+  tam-ring         On-demand CLI that supplies OAuth2 access tokens
+                   (XOAUTH2 / OAUTHBEARER) and app passwords to terminal
+                   mail and command-line tools such as tam-clif, mbsync
+                   (isync), msmtp and neomutt. Runs only when called,
+                   with no daemon and nothing linked but libc and libtam.
+
+  tam-ring-polkit  Native Wayland PolicyKit authentication agent for
+                   tam-pane, built with tam-atom and libtam-dbus (zero
+                   GTK, zero GLib, zero GNOME). Shows a modal overlay
+                   prompt over a full-screen translucent scrim for
+                   passwords, fingerprint and FIDO2 checks.
+
+Planned sibling tools in the same remit (see ROADMAP.md and plans/):
+  tam-ring-tty-polkit  Console/VT PolicyKit agent (PH08)
+  tam-ring-pinentry    GPG pinentry program (PH09)
+  tam-ring-askpass     SSH_ASKPASS / SUDO_ASKPASS prompt (PH09)
 
 Status: 0.3.2. "tam-ring printenv" reads and checks tam-ring.ini and
 shows the result. "tam-ring authorize <account> [--nohint]" prints a
@@ -41,15 +54,19 @@ DESIGN
 
 BUILD AND TRY
 
-  Needs a C17 compiler, GNU Make, pkg-config and libtam 0.20.7 or later
-  (installed with its pkg-config file, by default in $HOME/.local). At
-  run time it needs curl and gpg. make test uses a fake curl, and runs
-  gpg with a throwaway key in a temporary GNUPGHOME, never your keys.
+  Needs a C17 compiler, GNU Make, pkg-config, libtam 0.24.2 or later
+  (with libtam-dbus for tam-ring-polkit), tam-atom (for tam-ring-polkit)
+  and libdbus-1. At run time tam-ring needs curl and gpg; tam-ring-polkit
+  needs polkitd and polkit-agent-helper-1 (socket-activated or setuid).
+  make test uses a fake curl, a mock polkit helper socket, and runs gpg
+  with a throwaway key in a temporary GNUPGHOME, never your keys.
 
     make
     make test
     make sanitize
     build/tam-ring --version
+    build/tam-ring-polkit --version
+    build/tam-ring-polkit --preview
     build/tam-ring -c playpen/tam-ring.ini printenv
     build/tam-ring printenv
 

@@ -1,8 +1,11 @@
 # tam-ring roadmap
 
-`tam-ring` is Tamlinux's pure-C17, on-demand OAuth2 credential manager
-built on `libtam`, combining `oama`'s zero-daemon CLI model with
-`pizauth`'s operational controls.
+`tam-ring` is Tamlinux's pure-C17 authorization and credential hub built
+on `libtam`: an on-demand OAuth2/app-password CLI (`tam-ring`, combining
+`oama`'s zero-daemon model with `pizauth`'s operational controls) plus
+native zero-GTK/zero-GNOME authorization agents starting with the
+graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
+`libtam-dbus`.
 
 - **Current version:** `0.3.2` (branch `dev`)
 - **Progress:** 1 of 6 phases done (PH01). PH02 (0.2.x, the token store)
@@ -24,6 +27,9 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
 | **PH04** | 0.4.x | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets, app-password accounts | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | Planned |
 | **PH05** | 0.5.x | Device code flow (RFC 8628), `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
 | **PH06** | 0.6.x, 1.0.0 | Hooks with deadlines, wiping audit, security review, man page, `dump`/`restore` | [P06-hardening.md](plans/P06-hardening.md) | Planned |
+| **PH07** | 0.7.x | Native graphical PolicyKit agent (`tam-ring-polkit`) for `tam-pane` on `tam-atom` + `libtam-dbus` | [P07-polkit-graphical-agent.md](plans/P07-polkit-graphical-agent.md) | In progress |
+| **PH08** | 0.8.x | Console / VT PolicyKit agent (`tam-ring-tty-polkit`) on `tam_tty` | [P08-polkit-console-agent.md](plans/P08-polkit-console-agent.md) | Planned |
+| **PH09** | 0.9.x | GPG `pinentry` (`tam-ring-pinentry`) and `SSH_ASKPASS`/`SUDO_ASKPASS` (`tam-ring-askpass`) | [P09-pinentry-and-askpass.md](plans/P09-pinentry-and-askpass.md) | Planned |
 
 ## Decided
 
@@ -47,6 +53,13 @@ built on `libtam`, combining `oama`'s zero-daemon CLI model with
   keeps it gpg-encrypted in the same store, and `tam-ring access` prints
   it, so `mbsync` and `msmtp` use one credential command for every
   account (`plans/P04-access-and-renewal.md`, 0.4.1).
+- **Broadened authorization remit (2026-12-04):** `tam-ring` owns
+  Tamlinux's native authorization surfaces beyond OAuth2/app passwords,
+  starting with the graphical PolicyKit agent (`tam-ring-polkit`) for
+  `tam-pane` with zero GTK/GNOME dependencies. `tam-ring` (CLI) remains
+  pure `libc` + `libtam`; `tam-ring-polkit` is a standalone sibling
+  binary linking `libtam`, `libtam-dbus`, `tam-atom`, `libdbus-1`,
+  `libm`, and `libc`.
 - **Patch versions are milestones (2026-11-29):** before `1.0.0`, the
   patch number names a milestone inside a phase. The rows inside PH01
   and PH02 describe work delivered in the single shipped `0.1.0` and
@@ -112,6 +125,25 @@ All four rows were built on 2026-11-28 inside the one version `0.2.0`
 | **0.6.1** | Wiping audit over every secret buffer, full sanitizer and fake-provider suite, B1 and B2 fixed or recorded as bugs | Planned |
 | **0.6.2** | Security review in `reviews/`, man page, settle `revoke` and `error_notify_cmd` | Planned |
 | **1.0.0** | `dump` and `restore` for backup pipelines, failed restore reported, Fred accepts daily use | Planned |
+
+### Phase PH07: Graphical PolicyKit authentication agent (0.7.x) — [P07-polkit-graphical-agent.md](plans/P07-polkit-graphical-agent.md)
+
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.7.0** | `tam-ring-polkit`: `tam-atom` full-screen scrim + centered overlay card, `libtam-dbus` async agent registration, socket-activated + setuid `polkit-agent-helper-1`, systemd user unit | In progress |
+
+### Phase PH08: Console / VT PolicyKit authentication agent (0.8.x) — [P08-polkit-console-agent.md](plans/P08-polkit-console-agent.md)
+
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.8.0** | `tam-ring-tty-polkit`: text VT / SSH PolicyKit agent reusing `polkit_dbus` and `polkit_helper` with `tam_tty` no-echo prompt | Planned |
+
+### Phase PH09: GPG pinentry and askpass prompts (0.9.x) — [P09-pinentry-and-askpass.md](plans/P09-pinentry-and-askpass.md)
+
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.9.0** | `tam-ring-pinentry`: Assuan protocol over stdin/stdout with shared `tam-atom` overlay prompt and `tam_tty` fallback | Planned |
+| **0.9.1** | `tam-ring-askpass`: `SSH_ASKPASS` / `SUDO_ASKPASS` prompt reusing the same graphical/console surface | Planned |
 
 ## How a milestone is done
 

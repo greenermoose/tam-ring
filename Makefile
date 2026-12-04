@@ -1,7 +1,7 @@
-# tam-ring: an on-demand OAuth2 credential manager for Tamlinux.
+# tam-ring: Tamlinux's authorization and credential hub.
 # Plain Make; no other build system.
 #
-#   make            build build/tam-ring
+#   make            build build/tam-ring and build/tam-ring-polkit
 #   make test       unit tests and command-line tests
 #   make sanitize   the same tests built with ASan and UBSan
 #   make install    install to PREFIX (default $HOME/.local)
@@ -10,14 +10,18 @@
 
 PREFIX ?= $(HOME)/.local
 BINDIR ?= $(PREFIX)/bin
+DATADIR ?= $(PREFIX)/share
+SYSTEMD_USER_DIR ?= $(DATADIR)/systemd/user
+LIBTAM_PREFIX ?= $(HOME)/.local
+ATOM_PREFIX ?= $(HOME)/.local
+TAM_PANE ?= ../tam-pane/build/tam-pane
 B ?= build
 PKG_CONFIG ?= pkg-config
 VERSION := $(shell tr -d '[:space:]' < VERSION)
 
-# libtam, linked statically (it ships only libtam.a). 0.15.0 or later:
-# from that version tam.h leaves feature macros to the program.
-LIBTAM_MIN = 0.20.7
-export PKG_CONFIG_PATH := $(HOME)/.local/lib/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
+# libtam, linked statically (it ships only libtam.a).
+LIBTAM_MIN = 0.24.2
+export PKG_CONFIG_PATH := $(LIBTAM_PREFIX)/lib/pkgconfig:$(ATOM_PREFIX)/lib/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
 ifeq ($(filter clean uninstall,$(MAKECMDGOALS)),)
 LIBTAM_OK := $(shell $(PKG_CONFIG) --atleast-version=$(LIBTAM_MIN) libtam 2>/dev/null && echo yes)
 ifeq ($(LIBTAM_OK),)
@@ -25,6 +29,10 @@ $(error tam-ring needs libtam $(LIBTAM_MIN) or later; install it, or add its pkg
 endif
 LIBTAM_CFLAGS := $(shell $(PKG_CONFIG) --cflags libtam)
 LIBTAM_LIBS := $(shell $(PKG_CONFIG) --libs libtam)
+LIBTAM_DBUS_CFLAGS := $(shell $(PKG_CONFIG) --cflags libtam-dbus)
+LIBTAM_DBUS_LIBS := $(shell $(PKG_CONFIG) --libs libtam-dbus)
+ATOM_CFLAGS := $(shell $(PKG_CONFIG) --cflags tam-atom)
+ATOM_LIBS := $(shell $(PKG_CONFIG) --libs tam-atom)
 endif
 
 CFLAGS ?= -O2 -g
@@ -32,18 +40,30 @@ override CFLAGS += -std=c17 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wvla \
 	-D_DEFAULT_SOURCE -DTAM_RING_VERSION='"$(VERSION)"' \
 	-Isrc $(LIBTAM_CFLAGS) -ffile-prefix-map=$(CURDIR)=. -MMD -MP
 
+POLKIT_CFLAGS = $(ATOM_CFLAGS) $(LIBTAM_DBUS_CFLAGS)
+POLKIT_LIBS = $(ATOM_LIBS) $(LIBTAM_DBUS_LIBS) $(LIBTAM_LIBS) -lm
+
 CORE_SRCS = src/authorize.c src/config.c src/crypt.c src/http.c src/json.c \
 	src/listen.c src/pkce.c src/printenv.c src/record.c src/secret.c \
 	src/store.c
 CORE_OBJS = $(patsubst src/%.c,$(B)/%.o,$(CORE_SRCS))
 MAIN_OBJ = $(B)/main.o
+
+POLKIT_SRCS = src/polkit_helper.c src/polkit_dbus.c src/polkit_ui.c \
+	src/polkit_main.c
+POLKIT_OBJS = $(patsubst src/%.c,$(B)/%.o,$(POLKIT_SRCS))
+
 TEST_NAMES = test_config test_json test_record test_store test_http test_gpg \
-	test_pkce test_listen test_authorize
+	test_pkce test_listen test_authorize test_polkit_helper
 TEST_BINS = $(addprefix $(B)/tests/,$(TEST_NAMES))
 
 .PHONY: all check test sanitize install uninstall clean
 
-all: $(B)/tam-ring
+all: $(B)/tam-ring $(B)/tam-ring-polkit
+
+$(B)/polkit_%.o: src/polkit_%.c VERSION Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(POLKIT_CFLAGS) -c -o $@ $<
 
 $(B)/%.o: src/%.c VERSION Makefile
 	@mkdir -p $(@D)
@@ -52,14 +72,22 @@ $(B)/%.o: src/%.c VERSION Makefile
 $(B)/tam-ring: $(MAIN_OBJ) $(CORE_OBJS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(MAIN_OBJ) $(CORE_OBJS) $(LIBTAM_LIBS)
 
+$(B)/tam-ring-polkit: $(POLKIT_OBJS) $(B)/secret.o
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(POLKIT_OBJS) $(B)/secret.o $(POLKIT_LIBS)
+
+$(B)/tests/test_polkit_helper: tests/test_polkit_helper.c $(B)/polkit_helper.o $(B)/secret.o
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(B)/polkit_helper.o $(B)/secret.o $(LIBTAM_LIBS)
+
 $(B)/tests/%: tests/%.c $(CORE_OBJS)
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(CORE_OBJS) $(LIBTAM_LIBS)
 
 # Run every test against the build in $(B).
-check: $(B)/tam-ring $(TEST_BINS)
+check: $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS)
 	@for t in $(TEST_BINS); do echo "Running $$t"; "$$t" || exit 1; done
 	@TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" sh tests/cli.sh "$(B)/tam-ring" "$(VERSION)"
+	@TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" TAM_PANE="$(TAM_PANE)" sh tests/polkit_cli.sh "$(B)/tam-ring-polkit" "$(VERSION)"
 
 test: check
 
@@ -70,13 +98,17 @@ sanitize:
 		LDFLAGS="-fsanitize=address,undefined" \
 		TAM_RING_SANITIZE=1 check
 
-install: $(B)/tam-ring
+install: $(B)/tam-ring $(B)/tam-ring-polkit
 	install -Dm755 $(B)/tam-ring $(DESTDIR)$(BINDIR)/tam-ring
+	install -Dm755 $(B)/tam-ring-polkit $(DESTDIR)$(BINDIR)/tam-ring-polkit
+	install -Dm644 systemd/tam-ring-polkit.service $(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/tam-ring
+	rm -f $(DESTDIR)$(BINDIR)/tam-ring-polkit
+	rm -f $(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service
 
 clean:
 	rm -rf build
 
--include $(MAIN_OBJ:.o=.d) $(CORE_OBJS:.o=.d)
+-include $(MAIN_OBJ:.o=.d) $(CORE_OBJS:.o=.d) $(POLKIT_OBJS:.o=.d)

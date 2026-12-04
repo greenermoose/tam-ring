@@ -44,3 +44,6 @@ IN THIS REPOSITORY
   PH04 / P04-access-and-renewal.md       0.4.x: access, renew, presets
   PH05 / P05-device-flow-and-keyring.md  0.5.x: device flow, keyring
   PH06 / P06-hardening.md                0.6.x, 1.0.0: hooks, dump, hardening
+  PH07 / P07-polkit-graphical-agent.md   0.7.x: tam-ring-polkit on tam-atom
+  PH08 / P08-polkit-console-agent.md     0.8.x: tam-ring-tty-polkit on VT/SSH
+  PH09 / P09-pinentry-and-askpass.md     0.9.x: tam-ring-pinentry & askpass

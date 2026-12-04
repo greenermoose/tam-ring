@@ -3,20 +3,30 @@
 The rules every tam-ring change follows. A change that breaks one
 changes this file first.
 
-## Run when called, then exit
+## Run when called (CLI) vs session agents (Polkit)
 
-tam-ring is a command, not a service. A mail tool runs
-`tam-ring access <account>`, gets a token on stdout and tam-ring exits.
-Nothing stays in memory between calls. Where pizauth needs a daemon to
-serialize refreshes, tam-ring uses a lock file
+`tam-ring` (the OAuth2/app-password CLI) is a command, not a service. A
+mail tool runs `tam-ring access <account>`, gets a token on stdout and
+`tam-ring` exits. Nothing stays in memory between calls. Where pizauth
+needs a daemon to serialize refreshes, `tam-ring` uses a lock file
 (`pizauth-evaluation.md`).
 
-## C17 and libtam, nothing else linked
+Interactive system authorization protocols that require a registered
+session listener — such as PolicyKit (`tam-ring-polkit`) — live in
+dedicated sibling binaries supervised by `systemd --user`
+(`tam-pane-session.target`), keeping the `tam-ring` CLI path completely
+free of daemon, D-Bus, and Wayland overhead.
 
-The binary links libc dynamically and libtam statically; `make test`
-checks that. HTTPS goes through `curl` and encryption through `gpg`
-or `secret-tool`, each run as a child program. No TLS, crypto,
-D-Bus or JSON library is linked.
+## Lean C17 linking — zero GTK, zero GLib, zero GNOME
+
+- `tam-ring` (CLI) links only `libc` dynamically and `libtam.a`
+  statically; `make test` checks that. HTTPS goes through `curl` and
+  encryption through `gpg` or `secret-tool`, each run as a child
+  program.
+- `tam-ring-polkit` (graphical PolicyKit agent) links only `libc`,
+  `libm`, and `libdbus-1` dynamically, plus `libtam.a`,
+  `libtam-dbus.a`, and `libatom.a` (`tam-atom`) statically; `make test`
+  checks that. No GTK, GLib, GIO, Qt, or GNOME library is ever linked.
 
 ## Secrets never on a command line
 
