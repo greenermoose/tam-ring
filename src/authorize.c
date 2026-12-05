@@ -223,7 +223,7 @@ int ring_authorize(const struct ring_config *cfg,
 		return 1;
 	if (!a->client_id) {
 		report(errs, "authorize needs client_id; client_id_cmd "
-		       "comes in 0.3.3");
+		       "comes in 0.3.4");
 		return 1;
 	}
 

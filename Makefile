@@ -4,7 +4,8 @@
 #   make            build build/tam-ring and build/tam-ring-polkit
 #   make test       unit tests and command-line tests
 #   make sanitize   the same tests built with ASan and UBSan
-#   make install    install to PREFIX (default $HOME/.local)
+#   make install    install to PREFIX (default $HOME/.local); the user unit
+#                   starts tam-ring-polkit from that BINDIR
 #   make uninstall  remove what install put there
 #   make clean      remove build/
 
@@ -88,8 +89,16 @@ check: $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS)
 	@for t in $(TEST_BINS); do echo "Running $$t"; "$$t" || exit 1; done
 	@TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" sh tests/cli.sh "$(B)/tam-ring" "$(VERSION)"
 	@TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" TAM_PANE="$(TAM_PANE)" sh tests/polkit_cli.sh "$(B)/tam-ring-polkit" "$(VERSION)"
+	@rm -rf $(B)/install-check
+	@$(MAKE) --no-print-directory -s install B=$(B) PREFIX=$(CHECK_PREFIX) \
+		DESTDIR=$(CURDIR)/$(B)/install-check >/dev/null
+	@sh tests/install.sh "$(B)/install-check" "$(CHECK_PREFIX)/bin"
 
 test: check
+
+# The prefix the product build uses; tests/install.sh checks the unit
+# installed there starts the agent from that prefix's bin.
+CHECK_PREFIX = /usr/lib/tamlinux/current
 
 SAN = $(B)/sanitize
 sanitize:
@@ -101,7 +110,10 @@ sanitize:
 install: $(B)/tam-ring $(B)/tam-ring-polkit
 	install -Dm755 $(B)/tam-ring $(DESTDIR)$(BINDIR)/tam-ring
 	install -Dm755 $(B)/tam-ring-polkit $(DESTDIR)$(BINDIR)/tam-ring-polkit
-	install -Dm644 systemd/tam-ring-polkit.service $(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service
+	install -d $(DESTDIR)$(SYSTEMD_USER_DIR)
+	sed 's|@BINDIR@|$(BINDIR)|g' systemd/tam-ring-polkit.service.in \
+		> $(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service
+	chmod 644 $(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/tam-ring

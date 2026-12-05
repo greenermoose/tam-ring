@@ -1,0 +1,45 @@
+W9 POLKIT UNIT PATH
+
+Date: 2026-12-04
+AI harness: Claude Code 2.1.334
+AI model: claude-opus-5-5
+
+GUIDANCE
+
+  Fred: "I removed some files from ~/.local/bin/ and now my graphical
+  shell isn't working. Figure out what went wrong."
+  Fred: "Make the fix to the product. Make sure to bump versions of
+  eveyrthing that needs to be fixed."
+
+DONE
+
+  - Found: systemd/tam-ring-polkit.service named
+    /usr/bin/tam-ring-polkit, which no install provides. make install
+    puts the binary in BINDIR: ~/.local/bin for a development install,
+    /usr/lib/tamlinux/current/bin in the product. A development install
+    needed a hand-written drop-in to start at all, and removing the
+    development binary left the agent restarting forever.
+  - The unit is now systemd/tam-ring-polkit.service.in with
+    ExecStart=@BINDIR@/tam-ring-polkit; make install writes it with
+    sed, mode 644.
+  - tests/install.sh, run by make check (and so make test and make
+    sanitize): installs into build/install-check with the product
+    prefix and checks the unit starts the binary installed beside it.
+    It fails on the old /usr/bin line.
+  - 0.3.3 as a fix between milestones (Fred's rule: next patch, later
+    milestones move up). The PH03 code exchange is now 0.3.4 and the
+    end-to-end checks 0.3.5, in ROADMAP.md, P03, README,
+    arch/data-structures.md, src/authorize.[ch] and tests/cli.sh.
+  - The product side (tam-bud command 0.79.4) moves this unit into
+    /usr/lib/systemd/user and wires its WantedBy; until then the
+    product stage leaves it where systemd never looks.
+
+FAILED
+
+  Nothing.
+
+HANDOFF
+
+  - A cultivar candidate pinning this commit and tam-bud 0.79.4 makes
+    the product start tam-ring-polkit. P03's code exchange (0.3.4) is
+    still next for tam-ring itself.

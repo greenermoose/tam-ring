@@ -132,7 +132,7 @@ token_uri = https://auth.example.com/token
 client_id_cmd = pass show oauth/id
 EOF
 run 1 -c "$t/cmd.ini" authorize cmd
-has err "client_id_cmd comes in 0.3.3"
+has err "client_id_cmd comes in 0.3.4"
 
 wait_url() {
 	n=0

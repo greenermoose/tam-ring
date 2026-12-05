@@ -1,9 +1,10 @@
 # P03: Interactive authorization and PKCE (0.3.x)
 
 - **Phase:** PH03
-- **Status:** 0.3.2 built (2026-12-01); 0.3.3 is next
-  (target versions 0.3.0–0.3.4)
-- **Versions:** 0.3.0, 0.3.1, 0.3.2, 0.3.3, 0.3.4
+- **Status:** 0.3.2 built (2026-12-01); 0.3.4 is next (0.3.3 is a
+  `tam-ring-polkit` unit fix from P07)
+  (target versions 0.3.0–0.3.5)
+- **Versions:** 0.3.0, 0.3.1, 0.3.2, 0.3.4, 0.3.5
 
 ## Goal
 
@@ -29,12 +30,12 @@ Each row below is its own version, landed in the order shown.
   - The URL with `scopes`, `redirect_uri` and `login_hint` (left out
     with `--nohint`), printed for the user to open: on a text console
     it is copied to another device.
-- **0.3.3 — code exchange:**
+- **0.3.4 — code exchange:**
   - The code exchange through the P02 pieces (curl, the reader, the
     record, the store under the account lock), and `client_id_cmd` and
     `client_secret_cmd` run through `tam_exec` with a deadline: the
     exchange needs them, so they move here from P05 (2026-11-28).
-- **0.3.4 — end-to-end checks:**
+- **0.3.5 — end-to-end checks:**
   - A full authorize against a fake provider and fake curl, including a
     rejected `state` mismatch and the listener deadline.
 
@@ -48,9 +49,9 @@ Each row below is its own version, landed in the order shown.
   `login_hint` with `--nohint`; `tests/test_authorize.c` and
   `tests/cli.sh` check both, plus the listener port and the callback
   outcomes.
-- `0.3.3`: the exchanged tokens land in the store under the account
+- `0.3.4`: the exchanged tokens land in the store under the account
   lock, with `client_*_cmd` results wiped after use.
-- `0.3.4`: a full authorize against a fake provider and fake curl passes
+- `0.3.5`: a full authorize against a fake provider and fake curl passes
   under `make sanitize`.
 
 ## Dependencies

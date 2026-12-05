@@ -182,7 +182,7 @@ whether the kernel chose it or `http_listen` named it.
 
 `ring_authorize` makes PKCE and `state`, binds the listener, prints the
 URL once and flushes it, then waits. A received code is wiped and no
-token is stored until 0.3.3. A timeout, a state mismatch or a provider
+token is stored until 0.3.4. A timeout, a state mismatch or a provider
 error is reported on stderr with status 1; provider text is limited to
 printable characters before it is shown.
 

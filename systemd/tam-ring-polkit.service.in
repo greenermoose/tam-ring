@@ -4,7 +4,7 @@ PartOf=tam-pane-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/tam-ring-polkit
+ExecStart=@BINDIR@/tam-ring-polkit
 Restart=on-failure
 RestartSec=2
 

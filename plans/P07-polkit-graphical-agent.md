@@ -42,8 +42,12 @@ authentication agent (`tam-ring-polkit`) for `tam-pane`, replacing
     info/error messages for password, fingerprint (`pam_fprintd`) and
     FIDO2 (`pam_u2f`), retry on failure, `Enter` to submit, `Escape` to
     cancel.
-  - `systemd/tam-ring-polkit.service` installed under
-    `share/systemd/user/`.
+  - `systemd/tam-ring-polkit.service.in` installed under
+    `share/systemd/user/` as `tam-ring-polkit.service`, its `ExecStart`
+    rendered from `BINDIR` so the unit starts the binary installed
+    beside it under any `PREFIX` (fixed in 0.3.3; it had named
+    `/usr/bin/tam-ring-polkit`, which neither the product nor a
+    development install provides).
   - `--preview` and `--screenshot FILE` modes for visual inspection and
     headless `tam-pane` testing.
 

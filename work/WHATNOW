@@ -3,11 +3,11 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-01, with 0.3.2 (W8)
+Updated: 2026-12-04, with 0.3.3 (W9)
 
 STATE
 
-  Version 0.3.2 on branch dev; follows tam-idol 1.5.1. PH01 is done
+  Version 0.3.3 on branch dev; follows tam-idol 1.5.1. PH01 is done
   (Fred tried 0.1.0). PH02 is built and waits for Fred to try it: the
   gpg-encrypted token store with a per-account lock file, the curl
   client, the token-response reader and the record merge rule, all
@@ -19,6 +19,10 @@ STATE
   exchange. All three are tested; printenv still shows gpg_recipient
   and each account's stored state.
 
+  tam-ring-polkit (PH07, plans/P07) is built. 0.3.3 (W9) fixed its
+  user unit: make install writes ExecStart from BINDIR, and make test
+  checks the installed unit (tests/install.sh).
+
   Decided 2026-11-28: gpg is the default backend and age is refused
   (P02); the browser login (PH03) comes before the device login (PH05).
   Decided 2026-11-29: tam-ring stores app passwords too (W5): a
@@ -29,14 +33,14 @@ STATE
 
 NEXT
 
-  1. PH03 / plans/P03-authorize-and-pkce.md (0.3.3), the code exchange:
+  1. PH03 / plans/P03-authorize-and-pkce.md (0.3.4), the code exchange:
      a. Exchange the callback code through ring_http_post_form and the
         P02 record and store pieces under the account lock.
      b. Run client_id_cmd and client_secret_cmd through tam_exec with a
         deadline; wipe their results after use.
      c. Extend ring_authorize to store the tokens after a successful
         wait, so `authorize <account>` finishes the login.
-  2. 0.3.4: a full authorize against a fake provider and fake curl,
+  2. 0.3.5: a full authorize against a fake provider and fake curl,
      the state mismatch and the listener deadline under make sanitize.
   3. Then PH04: access and renew (0.4.0), then password accounts
      (0.4.1). Then PH05 and PH06, one plan at a time.
@@ -51,7 +55,7 @@ WAITING FOR FRED
     token_uri, client_id and redirect_uri to his tam-ring.ini, then
     run build/tam-ring authorize <account>. It prints a URL to open in
     a browser and reports the callback, but stores no token yet
-    (0.3.3). --nohint leaves login_hint out of the URL.
+    (0.3.4). --nohint leaves login_hint out of the URL.
   - Whether to fix B1 and B2 in libtam: a wipe option for tam_exec and
     tam_ini. It is a libtam change, so it waits for his word.
 
@@ -75,5 +79,8 @@ WATCH OUT
   - Only libc may be linked dynamically; tests/cli.sh checks it.
   - An app password is a secret like a token: never on argv, in the
     environment, in error messages or in printenv output.
+  - The polkit unit is systemd/tam-ring-polkit.service.in; never name
+    a fixed program path in it. Grow (tam-bud 0.79.4) moves the
+    installed unit from share/systemd/user to /usr/lib/systemd/user.
   - This repository is public: no credentials, session IDs,
     home-directory paths or private references in any file.
