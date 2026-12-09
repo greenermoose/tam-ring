@@ -1,0 +1,30 @@
+W11 FAKE PROVIDER ACCEPTANCE
+
+Date: 2026-12-09
+AI harness: GitHub Copilot CLI 1.0.123
+AI model: Auto
+
+GUIDANCE
+
+  Fred: "Do the next work slice for tam-ring."
+
+DONE
+
+  - Set tam-ring 0.3.5 and marked P03 0.3.5 built.
+  - Added a bounded TAM_RING_LISTEN_TIMEOUT_MS test override to
+    ring_authorize; the production default remains five minutes.
+  - Added CLI coverage for a real authorize listener deadline.
+  - Kept the existing fake-provider exchange, mismatch, and provider
+    error paths in the same CLI test flow.
+  - Ran make test and make sanitize; both passed with all unit, CLI,
+    polkit, and install checks.
+  - Updated the roadmap and WHATNOW for the 0.3.5 state.
+
+FAILED
+
+  - Nothing.
+
+HANDOFF
+
+  - Fred should try 0.3.5 authorize end to end.
+  - Then proceed to PH04 0.4.0: access and renew.

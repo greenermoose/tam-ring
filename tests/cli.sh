@@ -182,7 +182,8 @@ start_authorize() {
 	# before wait_url runs, and stale output has no port to call back.
 	: >"$t/out"
 	: >"$t/err"
-	HOME="$t/home" XDG_CONFIG_HOME="$t/config" XDG_STATE_HOME="$t/state" \
+	TAM_RING_LISTEN_TIMEOUT_MS="${listen_timeout:-}" \
+		HOME="$t/home" XDG_CONFIG_HOME="$t/config" XDG_STATE_HOME="$t/state" \
 		"$bin" -c "$cfg" authorize "$@" >"$t/out" 2>"$t/err" &
 	pid=$!
 }
@@ -229,6 +230,15 @@ callback "state=wrong-state&code=test-code"
 wait "$pid"; rc=$?
 [ "$rc" -eq 1 ] || fail "state mismatch exited $rc: $(cat "$t/err")"
 has err "state did not match"
+
+# 0.3.5: the real authorize listener deadline, shortened only for this test.
+listen_timeout=1000
+start_authorize work
+wait_url
+wait "$pid"; rc=$?
+[ "$rc" -eq 1 ] || fail "listener deadline exited $rc: $(cat "$t/err")"
+has err "no callback before the listener deadline"
+unset listen_timeout
 
 # Only libc is linked dynamically.
 if [ "${TAM_RING_SANITIZE:-}" != 1 ] && command -v readelf >/dev/null; then

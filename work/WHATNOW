@@ -3,7 +3,7 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-09, with 0.3.4 (W10)
+Updated: 2026-12-09, with 0.3.5 (W11)
 
 STATE
 
@@ -15,9 +15,11 @@ STATE
   0.3.0 (W6) added PKCE and the state value (src/pkce.c), 0.3.1 (W7)
   added the one-shot loopback callback listener (src/listen.c), and
   0.3.2 (W8) added src/authorize.c and the authorize command. 0.3.4
-  (W10) now exchanges the callback code, resolves command credentials
+  (W10) exchanges the callback code, resolves command credentials
   through tam_exec, merges the P02 response and record, and stores the
-  tokens under the account lock.
+  tokens under the account lock. 0.3.5 (W11) adds a bounded listener
+  timeout override for CLI tests and verifies the full authorize path,
+  state mismatch and deadline under make test and make sanitize.
 
   tam-ring-polkit (PH07, plans/P07) is built. 0.3.3 (W9) fixed its
   user unit: make install writes ExecStart from BINDIR, and make test
@@ -33,8 +35,8 @@ STATE
 
 NEXT
 
-  1. 0.3.5: a full authorize against a fake provider and fake curl,
-     the state mismatch and the listener deadline under make sanitize.
+  1. Fred tries 0.3.5 authorize, including mismatch and callback
+     behavior.
   2. Then PH04: access and renew (0.4.0), then password accounts
      (0.4.1). Then PH05 and PH06, one plan at a time.
 

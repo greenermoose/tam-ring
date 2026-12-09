@@ -367,6 +367,23 @@ static int make_redirect(const char *bound_address,
 	return 0;
 }
 
+static int listen_timeout_ms(char *err, size_t errlen)
+{
+	const char *s = getenv("TAM_RING_LISTEN_TIMEOUT_MS");
+	if (!s || !*s)
+		return RING_LISTEN_TIMEOUT_MS;
+
+	errno = 0;
+	char *end = NULL;
+	long value = strtol(s, &end, 10);
+	if (errno == ERANGE || !end || *end != '\0' ||
+	    value < 1 || value > RING_LISTEN_TIMEOUT_MS)
+		return set_err(err, errlen,
+		               "TAM_RING_LISTEN_TIMEOUT_MS must be 1 to %d",
+		               RING_LISTEN_TIMEOUT_MS);
+	return (int)value;
+}
+
 int ring_authorize(const struct ring_config *cfg,
                    const struct ring_account *a, bool no_hint,
                    FILE *out, FILE *errs)
@@ -470,8 +487,16 @@ int ring_authorize(const struct ring_config *cfg,
 
 	struct ring_callback cb;
 	memset(&cb, 0, sizeof cb);
+	int timeout_ms = listen_timeout_ms(err, sizeof err);
+	if (timeout_ms < 0) {
+		report(errs, "%s", err);
+		ring_pkce_free(&pkce);
+		ring_secret_free(client_id);
+		ring_secret_free(client_secret);
+		return 1;
+	}
 	enum ring_listen_result r = ring_listen_wait(&l, state,
-		RING_LISTEN_TIMEOUT_MS, &cb, err, sizeof err);
+		timeout_ms, &cb, err, sizeof err);
 	ring_wipe(state, sizeof state);
 	ring_listen_close(&l);
 
@@ -625,7 +650,7 @@ int ring_authorize(const struct ring_config *cfg,
 		rc = 1;
 		break;
 	case RING_LISTEN_TIMEOUT:
-		report(errs, "no callback before the five-minute deadline");
+		report(errs, "no callback before the listener deadline");
 		rc = 1;
 		break;
 	case RING_LISTEN_FAIL:
