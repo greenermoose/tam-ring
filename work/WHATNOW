@@ -3,11 +3,11 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-09, with 0.3.5 (W11)
+Updated: 2026-12-09, with 0.4.0 (W12)
 
 STATE
 
-  Version 0.3.3 on branch dev; follows tam-idol 1.5.1. PH01 is done
+  Version 0.4.0 on branch dev; follows tam-idol 1.5.1. PH01 is done
   (Fred tried 0.1.0). PH02 is built and waits for Fred to try it: the
   gpg-encrypted token store with a per-account lock file, the curl
   client, the token-response reader and the record merge rule, all
@@ -24,6 +24,11 @@ STATE
   tam-ring-polkit (PH07, plans/P07) is built. 0.3.3 (W9) fixed its
   user unit: make install writes ExecStart from BINDIR, and make test
   checks the installed unit (tests/install.sh).
+  0.4.0 (W12) adds access and renew under the account lock:
+  access refreshes below refresh_before_expiry, renew forces a refresh,
+  responses keep the old refresh token, and transient versus new-login
+  failures return exits 1 and 3. The unit and CLI coverage pass under
+  make test and make sanitize.
 
   Decided 2026-11-28: gpg is the default backend and age is refused
   (P02); the browser login (PH03) comes before the device login (PH05).
@@ -35,10 +40,9 @@ STATE
 
 NEXT
 
-  1. Fred tries 0.3.5 authorize, including mismatch and callback
-     behavior.
-  2. Then PH04: access and renew (0.4.0), then password accounts
-     (0.4.1). Then PH05 and PH06, one plan at a time.
+  1. Fred tries 0.4.0 access and renew against an authorized account.
+  2. Then password accounts (0.4.1), then provider presets (0.4.2),
+     daily use (0.4.3), then PH05 and PH06, one plan at a time.
 
 
 WAITING FOR FRED
@@ -46,11 +50,15 @@ WAITING FOR FRED
   - Try 0.2.0: make test (it runs gpg with a throwaway key, never
     yours), then add gpg_recipient to [storage] in his tam-ring.ini and
     run build/tam-ring printenv. PH02 is done when he has.
-  - Try 0.3.2: add an [account.<name>] section with auth_uri,
+  - Try 0.3.5: add an [account.<name>] section with auth_uri,
     token_uri, client_id and redirect_uri to his tam-ring.ini, then
     run build/tam-ring authorize <account>. It prints a URL to open in
-    a browser and reports the callback, but stores no token yet
-    (0.3.4). --nohint leaves login_hint out of the URL.
+    a browser, checks the callback state and stores exchanged tokens.
+    --nohint leaves login_hint out of the URL.
+  - Try 0.4.0: run build/tam-ring access <account> and renew
+    <account>. Access should refresh below refresh_before_expiry and
+    renew should force refresh. Transient failures exit 1; login
+    failures exit 3.
   - Whether to fix B1 and B2 in libtam: a wipe option for tam_exec and
     tam_ini. It is a libtam change, so it waits for his word.
 

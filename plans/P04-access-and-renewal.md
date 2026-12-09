@@ -1,7 +1,7 @@
 # P04: Transparent access, renewal, provider presets, and app passwords (0.4.x)
 
 - **Phase:** PH04
-- **Status:** not started (target versions 0.4.0–0.4.3)
+- **Status:** 0.4.0 built (target versions 0.4.0–0.4.3)
 - **Versions:** 0.4.0, 0.4.1, 0.4.2, 0.4.3
 
 ## Goal

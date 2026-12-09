@@ -44,7 +44,7 @@ override CFLAGS += -std=c17 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wvla \
 POLKIT_CFLAGS = $(ATOM_CFLAGS) $(LIBTAM_DBUS_CFLAGS)
 POLKIT_LIBS = $(ATOM_LIBS) $(LIBTAM_DBUS_LIBS) $(LIBTAM_LIBS) -lm
 
-CORE_SRCS = src/authorize.c src/config.c src/crypt.c src/http.c src/json.c \
+CORE_SRCS = src/access.c src/authorize.c src/config.c src/crypt.c src/http.c src/json.c \
 	src/listen.c src/pkce.c src/printenv.c src/record.c src/secret.c \
 	src/store.c
 CORE_OBJS = $(patsubst src/%.c,$(B)/%.o,$(CORE_SRCS))
@@ -54,7 +54,7 @@ POLKIT_SRCS = src/polkit_helper.c src/polkit_dbus.c src/polkit_ui.c \
 	src/polkit_main.c
 POLKIT_OBJS = $(patsubst src/%.c,$(B)/%.o,$(POLKIT_SRCS))
 
-TEST_NAMES = test_config test_json test_record test_store test_http test_gpg \
+TEST_NAMES = test_access test_config test_json test_record test_store test_http test_gpg \
 	test_pkce test_listen test_authorize test_polkit_helper
 TEST_BINS = $(addprefix $(B)/tests/,$(TEST_NAMES))
 

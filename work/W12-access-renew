@@ -1,0 +1,36 @@
+W12 ACCESS AND RENEW
+
+Date: 2026-12-09
+AI harness: GitHub Copilot CLI 1.0.123
+AI model: Auto
+Commits: -
+Continues: W11
+
+GUIDANCE
+
+  Fred: "Do the next work slice for tam-ring."
+  Fred: "Transient = 1, needs-new-login = 3"
+
+DONE
+
+  - Set tam-ring 0.4.0 and marked P04 0.4.0 built.
+  - Added src/access.c and src/access.h for transparent access and
+    forced renewal under the account lock.
+  - Added access and renew command argument handling and usage text.
+  - Access refreshes near expiry or without expiry, renew always forces
+    refresh, and successful merges keep an omitted refresh token.
+  - Classified transport and listed transient HTTP failures as exit 1;
+    provider refusals and missing-login state are exit 3.
+  - Added unit coverage for unchanged access, early refresh, forced
+    renewal, transient HTTP 503, and invalid_grant.
+  - Ran make test and make sanitize; both passed.
+
+FAILED
+
+  - Nothing.
+
+HANDOFF
+
+  - Fred should try 0.4.0 access and renew with an authorized account.
+  - Next comes P04 0.4.1 password accounts, then 0.4.2 presets and
+    0.4.3 daily use.
