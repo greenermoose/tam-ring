@@ -1,7 +1,7 @@
 # P03: Interactive authorization and PKCE (0.3.x)
 
 - **Phase:** PH03
-- **Status:** 0.3.2 built (2026-12-01); 0.3.4 is next (0.3.3 is a
+- **Status:** 0.3.4 built; 0.3.5 is next (0.3.3 is a
   `tam-ring-polkit` unit fix from P07)
   (target versions 0.3.0–0.3.5)
 - **Versions:** 0.3.0, 0.3.1, 0.3.2, 0.3.4, 0.3.5

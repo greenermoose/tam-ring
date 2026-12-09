@@ -28,9 +28,9 @@ int ring_auth_url(const struct ring_account *a, const struct ring_pkce *p,
                   char **url, size_t *url_len, char *err, size_t errlen);
 
 /* Run authorize for account: make PKCE and state, bind the loopback
- * listener, print the URL once, and wait for the callback. The code is
- * wiped here; the exchange arrives in 0.3.4. 0 on a received code, 1 on
- * failure with a message on errs. */
+ * listener, print the URL once, wait for the callback, exchange the code,
+ * and store the resulting tokens under the account lock. 0 on success,
+ * 1 on failure with a message on errs. */
 int ring_authorize(const struct ring_config *cfg,
                    const struct ring_account *a, bool no_hint,
                    FILE *out, FILE *errs);

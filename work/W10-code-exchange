@@ -1,0 +1,32 @@
+W10 CODE EXCHANGE
+
+Date: 2026-12-09
+AI harness: GitHub Copilot CLI
+AI model: Auto
+
+GUIDANCE
+
+  Fred: "Do the next work slice of tam-ring."
+
+DONE
+
+  - Implemented PH03 0.3.4 code exchange in ring_authorize.
+  - Added bounded tam_exec resolution for client_id_cmd and
+    client_secret_cmd, with command stdout wiped after use.
+  - POSTs the authorization code, redirect URI, PKCE verifier, client
+    ID and optional client secret through ring_http_post_form.
+  - Parses provider JSON, merges the P02 token record, reads and writes
+    the account state under its lock, and reports completion or failure.
+  - Updated the 0.3.4 version, README, roadmap and P03 status.
+  - Extended the command-line test with fake curl and gpg programs.
+
+FAILED
+
+  - The baseline make test still cannot build tam-ring-polkit because
+    dbus/dbus.h is missing from the environment.
+
+HANDOFF
+
+  - Run make test and make sanitize after the DBus development package
+    is available. Verify the fake curl/fake gpg CLI exchange, then
+    start PH03 0.3.5.

@@ -20,10 +20,10 @@ Planned sibling tools in the same remit (see ROADMAP.md and plans/):
   tam-ring-pinentry    GPG pinentry program (PH09)
   tam-ring-askpass     SSH_ASKPASS / SUDO_ASKPASS prompt (PH09)
 
-Status: 0.3.3. "tam-ring printenv" reads and checks tam-ring.ini and
+Status: 0.3.4. "tam-ring printenv" reads and checks tam-ring.ini and
 shows the result. "tam-ring authorize <account> [--nohint]" prints a
-PKCE sign-in URL for the user to open, waits on the loopback callback
-and reports its outcome; the code exchange (0.3.4) is not wired yet.
+PKCE sign-in URL for the user to open, waits on the loopback callback,
+exchanges the code, and stores the first token record.
 The token store (gpg-encrypted, locked per account), the curl client,
 the token-response reader and the PKCE, state and listener pieces are
 built and tested; access and renew (0.4.0) come next (ROADMAP.md).
@@ -82,7 +82,7 @@ COMMANDS
 
     tam-ring authorize <account> [--nohint]
                                print a sign-in URL and wait for the
-                               callback; the exchange comes in 0.3.4
+                               callback, exchange the code and store tokens
     tam-ring printenv          paths, and every setting with secrets
                                hidden
     tam-ring -c FILE ...       use FILE as the config

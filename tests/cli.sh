@@ -12,6 +12,26 @@ version=$2
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
 failures=0
+mkdir -p "$t/bin"
+cat >"$t/bin/gpg" <<'EOF'
+#!/bin/sh
+exec cat
+EOF
+chmod 755 "$t/bin/gpg"
+cat >"$t/bin/curl" <<'EOF'
+#!/bin/sh
+for arg in "$@"; do
+	case "$arg" in
+	http://127.0.0.1:*|http://localhost:*)
+		exec /usr/bin/curl "$@"
+		;;
+	esac
+done
+cat >/dev/null
+printf '{"access_token":"TEST-ACCESS","refresh_token":"TEST-REFRESH","token_type":"Bearer","expires_in":3600}\n200'
+EOF
+chmod 755 "$t/bin/curl"
+export PATH="$t/bin:$PATH"
 
 fail() { echo "FAIL: $*" >&2; failures=$((failures + 1)); }
 
@@ -104,10 +124,12 @@ has out "config = $t/other.ini"
 has out "client_secret_cmd = pass show oauth/example"
 run 0 --config="$t/other.ini" printenv
 
-# authorize 0.3.2: print the URL, take a loopback callback, stop before
-# the exchange. curl is already a runtime dependency; --disable keeps a
-# user's curlrc out of the test.
+# authorize 0.3.4: print the URL, take a loopback callback, exchange
+# the code, and store the token. Fake curl and gpg keep this self-contained.
 cat >"$cfg" <<'EOF'
+[storage]
+gpg_recipient = TEST-KEY
+
 [account.work]
 auth_uri = https://auth.example.com/authorize
 token_uri = https://auth.example.com/token
@@ -129,10 +151,10 @@ cat >"$t/cmd.ini" <<'EOF'
 [account.cmd]
 auth_uri = https://auth.example.com/authorize
 token_uri = https://auth.example.com/token
-client_id_cmd = pass show oauth/id
+client_id_cmd = /definitely/missing/tam-ring-client-id
 EOF
 run 1 -c "$t/cmd.ini" authorize cmd
-has err "client_id_cmd comes in 0.3.4"
+has err "client_id_cmd"
 
 wait_url() {
 	n=0
@@ -189,7 +211,7 @@ state=$(url_field state)
 callback "state=$state&code=test-code"
 wait "$pid"; rc=$?
 [ "$rc" -eq 0 ] || fail "authorize exited $rc: $(cat "$t/err")"
-has err "tokens are not stored yet"
+has err "authorization complete"
 
 start_authorize --nohint work
 wait_url
