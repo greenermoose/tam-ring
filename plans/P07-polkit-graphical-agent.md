@@ -1,7 +1,9 @@
 # P07: Graphical PolicyKit authentication agent (0.7.x)
 
 - **Phase:** PH07
-- **Status:** in progress (target version 0.7.0)
+- **Status:** in progress. The agent has run in the Tamlinux session since
+  0.7.20. Open: record the live `pkexec` checks under Acceptance (target
+  version 0.7.0)
 - **Versions:** 0.7.0
 
 ## Goal

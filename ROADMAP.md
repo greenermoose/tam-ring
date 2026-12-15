@@ -8,13 +8,11 @@ graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
 `libtam-dbus`.
 
 - **Current version:** `0.4.0` (branch `dev`)
-- **Progress:** 1 of 6 phases done (PH01). PH02 (0.2.x, the token store)
-  is built and waits for Fred to try it. PH03 is under way: 0.3.0
-  (PKCE and `state`), 0.3.1 (the callback listener) and 0.3.2 (the
-  authorization URL and the `authorize` command) are built; 0.3.3 is a
-  fix to the `tam-ring-polkit` unit (PH07), 0.3.4 completes the code
-  exchange and token store, and 0.3.5 closes the fake-provider,
-  mismatch, and listener-deadline acceptance checks.
+- **Progress:** 1 of 9 phases done (PH01). PH02, PH03 and the first PH04
+  milestone (0.4.0, `access` and `renew`) are built and wait for Fred to
+  try them with a real account. PH07's graphical PolicyKit agent has run
+  in the Tamlinux session since 0.7.20; its live acceptance checks are
+  not recorded. 0.4.1 is next.
 - **Versioning:** Semantic versioning; before `1.0.0` the minor marks a
   phase and the patch a milestone within it. `1.0.0` is the
   security-reviewed release.
