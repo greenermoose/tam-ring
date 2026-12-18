@@ -19,11 +19,18 @@ TAM_PANE ?= ../tam-pane/build/tam-pane
 B ?= build
 PKG_CONFIG ?= pkg-config
 VERSION := $(shell tr -d '[:space:]' < VERSION)
+LUA ?= lua
+TIMING ?= 1
+export TIMING
+
+MAKE_TIMER  := $(if $(wildcard $(CURDIR)/tools/make-timer.lua),$(LUA) $(CURDIR)/tools/make-timer.lua,)
+RUN_SESSION  = $(if $(MAKE_TIMER),$(MAKE_TIMER) session,)
+RUN_STAGE    = $(if $(MAKE_TIMER),$(MAKE_TIMER) run,sh -c 'shift; exec "$$@"' _)
 
 # libtam, linked statically (it ships only libtam.a).
 LIBTAM_MIN = 0.24.2
 export PKG_CONFIG_PATH := $(LIBTAM_PREFIX)/lib/pkgconfig:$(ATOM_PREFIX)/lib/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
-ifeq ($(filter clean uninstall,$(MAKECMDGOALS)),)
+ifeq ($(filter clean _clean uninstall _uninstall,$(MAKECMDGOALS)),)
 LIBTAM_OK := $(shell $(PKG_CONFIG) --atleast-version=$(LIBTAM_MIN) libtam 2>/dev/null && echo yes)
 ifeq ($(LIBTAM_OK),)
 $(error tam-ring needs libtam $(LIBTAM_MIN) or later; install it, or add its pkg-config directory to PKG_CONFIG_PATH)
@@ -58,9 +65,13 @@ TEST_NAMES = test_access test_config test_json test_record test_store test_http 
 	test_pkce test_listen test_authorize test_polkit_helper
 TEST_BINS = $(addprefix $(B)/tests/,$(TEST_NAMES))
 
-.PHONY: all check test sanitize install uninstall clean
+.PHONY: all _all check _check test _test sanitize _sanitize install _install uninstall _uninstall clean _clean
 
-all: $(B)/tam-ring $(B)/tam-ring-polkit
+all:
+	+@$(RUN_SESSION) "tam-ring: all" $(MAKE) --no-print-directory _all
+
+_all:
+	@$(RUN_STAGE) "Build tam-ring and tam-ring-polkit" $(MAKE) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit
 
 $(B)/polkit_%.o: src/polkit_%.c VERSION Makefile
 	@mkdir -p $(@D)
@@ -85,16 +96,20 @@ $(B)/tests/%: tests/%.c $(CORE_OBJS)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(CORE_OBJS) $(LIBTAM_LIBS)
 
 # Run every test against the build in $(B).
-check: $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS)
-	@for t in $(TEST_BINS); do echo "Running $$t"; "$$t" || exit 1; done
-	@TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" sh tests/cli.sh "$(B)/tam-ring" "$(VERSION)"
-	@TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" TAM_PANE="$(TAM_PANE)" sh tests/polkit_cli.sh "$(B)/tam-ring-polkit" "$(VERSION)"
-	@rm -rf $(B)/install-check
-	@$(MAKE) --no-print-directory -s install B=$(B) PREFIX=$(CHECK_PREFIX) \
-		DESTDIR=$(CURDIR)/$(B)/install-check >/dev/null
-	@sh tests/install.sh "$(B)/install-check" "$(CHECK_PREFIX)/bin"
+check:
+	+@$(RUN_SESSION) "tam-ring: check" $(MAKE) --no-print-directory _check
 
-test: check
+_check:
+	@$(RUN_STAGE) "Build tam-ring, polkit agent, and tests" $(MAKE) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS)
+	@$(RUN_STAGE) "Unit tests" sh -c 'for t in "$$@"; do echo "Running $$t"; "$$t" || exit 1; done' _ $(TEST_BINS)
+	@$(RUN_STAGE) "CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" sh tests/cli.sh "$(B)/tam-ring" "$(VERSION)"
+	@$(RUN_STAGE) "Polkit CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" TAM_PANE="$(TAM_PANE)" sh tests/polkit_cli.sh "$(B)/tam-ring-polkit" "$(VERSION)"
+	@$(RUN_STAGE) "Install check" sh -c 'rm -rf "$$1/install-check" && $(MAKE) --no-print-directory -s TIMING=0 install B="$$1" PREFIX="$$2" DESTDIR="$$3/install-check" >/dev/null && sh tests/install.sh "$$1/install-check" "$$2/bin"' _ "$(B)" "$(CHECK_PREFIX)" "$(CURDIR)/$(B)"
+
+test:
+	+@$(RUN_SESSION) "tam-ring: test" $(MAKE) --no-print-directory _test
+
+_test: _check
 
 # The prefix the product build uses; tests/install.sh checks the unit
 # installed there starts the agent from that prefix's bin.
@@ -102,25 +117,35 @@ CHECK_PREFIX = /usr/lib/tamlinux/current
 
 SAN = $(B)/sanitize
 sanitize:
-	$(MAKE) B=$(SAN) \
+	+@$(RUN_SESSION) "tam-ring: sanitize" $(MAKE) --no-print-directory _sanitize
+
+_sanitize:
+	+@$(MAKE) --no-print-directory B=$(SAN) \
 		CFLAGS="-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer" \
 		LDFLAGS="-fsanitize=address,undefined" \
-		TAM_RING_SANITIZE=1 check
+		TAM_RING_SANITIZE=1 _check
 
-install: $(B)/tam-ring $(B)/tam-ring-polkit
-	install -Dm755 $(B)/tam-ring $(DESTDIR)$(BINDIR)/tam-ring
-	install -Dm755 $(B)/tam-ring-polkit $(DESTDIR)$(BINDIR)/tam-ring-polkit
-	install -d $(DESTDIR)$(SYSTEMD_USER_DIR)
-	sed 's|@BINDIR@|$(BINDIR)|g' systemd/tam-ring-polkit.service.in \
-		> $(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service
-	chmod 644 $(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service
+install:
+	+@$(RUN_SESSION) "tam-ring: install" $(MAKE) --no-print-directory _install
+
+_install:
+	@$(RUN_STAGE) "Build tam-ring and tam-ring-polkit" $(MAKE) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit
+	@$(RUN_STAGE) "Install tam-ring" sh -c 'install -Dm755 "$$1" "$$2/tam-ring" && install -Dm755 "$$3" "$$2/tam-ring-polkit" && install -d "$$4" && sed "s|@BINDIR@|$$5|g" systemd/tam-ring-polkit.service.in > "$$4/tam-ring-polkit.service" && chmod 644 "$$4/tam-ring-polkit.service"' _ \
+		"$(B)/tam-ring" "$(DESTDIR)$(BINDIR)" "$(B)/tam-ring-polkit" "$(DESTDIR)$(SYSTEMD_USER_DIR)" "$(BINDIR)"
 
 uninstall:
-	rm -f $(DESTDIR)$(BINDIR)/tam-ring
-	rm -f $(DESTDIR)$(BINDIR)/tam-ring-polkit
-	rm -f $(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service
+	+@$(RUN_SESSION) "tam-ring: uninstall" $(MAKE) --no-print-directory _uninstall
+
+_uninstall:
+	@$(RUN_STAGE) "Uninstall tam-ring" rm -f \
+		"$(DESTDIR)$(BINDIR)/tam-ring" \
+		"$(DESTDIR)$(BINDIR)/tam-ring-polkit" \
+		"$(DESTDIR)$(SYSTEMD_USER_DIR)/tam-ring-polkit.service"
 
 clean:
-	rm -rf build
+	+@$(RUN_SESSION) "tam-ring: clean" $(MAKE) --no-print-directory _clean
+
+_clean:
+	@$(RUN_STAGE) "Remove build output" rm -rf build
 
 -include $(MAIN_OBJ:.o=.d) $(CORE_OBJS:.o=.d) $(POLKIT_OBJS:.o=.d)

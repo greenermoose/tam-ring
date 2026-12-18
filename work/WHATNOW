@@ -3,11 +3,13 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-09, with 0.4.0 (W12)
+Updated: 2026-12-18, with W13
 
 STATE
 
-  Version 0.4.0 on branch dev; follows tam-idol 1.5.1. PH01 is done
+  Version 0.4.0 on branch dev; follows tam-idol 1.8.1 (W13 adds
+  tools/make-timer.lua and Make script timing across all developer
+  targets; program VERSION stays 0.4.0). PH01 is done
   (Fred tried 0.1.0). PH02 is built and waits for Fred to try it: the
   gpg-encrypted token store with a per-account lock file, the curl
   client, the token-response reader and the record merge rule, all

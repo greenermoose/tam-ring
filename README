@@ -30,7 +30,7 @@ built and tested; access and renew (0.4.0) come next (ROADMAP.md).
 "make install" writes the tam-ring-polkit user unit with ExecStart
 pointing at the BINDIR it installs to (0.3.3).
 
-Follows the tam-idol 1.5.1 standard.
+Follows the tam-idol 1.8.1 standard.
 
 
 DESIGN
