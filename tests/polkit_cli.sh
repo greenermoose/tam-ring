@@ -69,18 +69,36 @@ EOF
 		wait "$pane_pid" 2>/dev/null || :
 		fail "headless tam-pane did not create a Wayland socket: $(cat "$t/pane.err")"
 	else
+		# The prompt card covers the middle of the 1280x720 output.
+		middle() { XDG_RUNTIME_DIR="$rt" "$TAM_PANE" msg -S "$rt/tam-pane/$sock.sock" pixel 640 360 2>/dev/null; }
+		blank=""
+		n=0
+		while [ -z "$blank" ] && [ "$n" -lt 100 ]; do
+			blank=$(middle) || sleep 0.05
+			n=$((n + 1))
+		done
+		[ -n "$blank" ] || fail "headless tam-pane did not report a pixel: $(cat "$t/pane.err")"
 		XDG_RUNTIME_DIR="$rt" WAYLAND_DISPLAY="$sock" \
 			"$bin" --preview >"$t/ui.out" 2>"$t/ui.err" &
 		ui_pid=$!
-		sleep 0.4
-		if ! kill -0 "$ui_pid" 2>/dev/null; then
-			wait "$ui_pid"
-			fail "tam-ring-polkit --preview exited early under headless tam-pane: $(cat "$t/ui.err")"
-		else
+		shown=""
+		n=0
+		while [ "$n" -lt 100 ] && kill -0 "$ui_pid" 2>/dev/null; do
+			now=$(middle)
+			if [ -n "$now" ] && [ "$now" != "$blank" ]; then shown=1; break; fi
+			sleep 0.05
+			n=$((n + 1))
+		done
+		if [ -z "$shown" ]; then
+			fail "--preview did not show its prompt under headless tam-pane: $(cat "$t/ui.err")"
 			kill -TERM "$ui_pid" 2>/dev/null || :
-			wait "$ui_pid" 2>/dev/null || :
 		fi
+		# At logout the compositor can close before the agent gets SIGTERM.
 		kill -TERM "$pane_pid" 2>/dev/null || :
+		wait "$ui_pid"
+		rc=$?
+		[ -z "$shown" ] || [ "$rc" -eq 0 ] ||
+			fail "the compositor closing made tam-ring-polkit exit $rc, expected 0: $(cat "$t/ui.err")"
 		wait "$pane_pid" 2>/dev/null || :
 	fi
 fi

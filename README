@@ -93,7 +93,7 @@ COMMANDS
 
     tam-ring authorize <account> --device               (0.5.0)
     tam-ring access <account>                            (0.4.0)
-    tam-ring password <account>                          (0.4.1)
+    tam-ring password <account>                          (0.4.2)
     tam-ring renew <account>                             (0.4.0)
     tam-ring show <account> [--json]                     (0.5.0)
     tam-ring dump, tam-ring restore                      (1.0.0)
@@ -120,7 +120,7 @@ CONFIGURATION
 
   Planned: kind = password in an account section stores an app password
   (for providers without OAuth2) instead of tokens; tam-ring password
-  sets it and tam-ring access prints it (0.4.1).
+  sets it and tam-ring access prints it (0.4.2).
 
   Planned use:
 

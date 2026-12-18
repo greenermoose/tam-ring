@@ -272,6 +272,16 @@ static void on_dbus_disconnect(void *data)
 	atom_quit(1);
 }
 
+/*
+ * The compositor closes the display at logout, sometimes before systemd's
+ * SIGTERM arrives. That is a normal end. A display error still returns 1.
+ */
+static int run_until_quit(void)
+{
+	int rc = atom_run();
+	return atom_display_closed() ? 0 : rc;
+}
+
 static int run_preview(const char *screenshot_path)
 {
 	struct passwd *pw = getpwuid(getuid());
@@ -322,7 +332,7 @@ static int run_preview(const char *screenshot_path)
 		}
 		return 0;
 	}
-	int rc = atom_run();
+	int rc = run_until_quit();
 	ring_polkit_ui_close(app.ui);
 	return rc;
 }
@@ -403,7 +413,7 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	int rc = atom_run();
+	int rc = run_until_quit();
 
 	close_active_session(&app);
 	ring_polkit_dbus_stop(app.dbus);

@@ -1,0 +1,35 @@
+W14 TAM-RING-POLKIT EXITS CLEANLY AT LOGOUT (0.4.1)
+
+Date: 2026-12-18
+AI harness: Claude Code 2.1.352
+AI model: claude-opus-5-5
+Commits: this commit.
+Transcript: Retained privately by the author.
+
+GUIDANCE
+
+  Fred: "fix tam-ring-polkit so it exits cleanly at logout"
+
+DONE
+
+  tam-ring-polkit returns 0 when the compositor closes the display and
+  still returns 1 on a display error. Needs tam-atom 0.5.2 for
+  atom_display_closed(). bugs/B3-failed-at-logout.md has the cause.
+
+  The planned 0.4.1 to 0.4.3 milestones moved up one patch number.
+
+VERIFIED
+
+  make test and make sanitize pass against tam-atom 0.5.2.
+  tests/polkit_cli.sh shows the prompt on a headless tam-pane, closes
+  the compositor and expects exit 0. It fails with the 0.4.0 agent.
+
+NOT DONE
+
+  A real logout with 0.4.1 has not been tried.
+
+WATCH OUT
+
+  The Makefile searches LIBTAM_PREFIX before ATOM_PREFIX for headers. An
+  older tam-atom installed beside libtam in ~/.local hides the one that
+  ATOM_PREFIX names.
