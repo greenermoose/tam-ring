@@ -1,7 +1,9 @@
 # Ideas from oama
 
 Checked against the source: oama 0.22.0, commit e419ef1 (2025-08-29),
-read 2026-11-28. Earlier starter notes were replaced by this file.
+read 2026-11-28; re-verified 2026-12-19 at the same commit (clone HEAD
+unchanged; cited files and functions spot-checked). Earlier starter
+notes were replaced by this file.
 
 ## What it is
 

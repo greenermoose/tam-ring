@@ -3,6 +3,11 @@
 Date: 2026-12-19. Companion spreadsheet:
 `linux-authorization-credential-programs-2026-12-19.csv` (same directory).
 
+> **Updated output:** This file is the initial catalog summary and input.
+> For the source-checked findings across all 182 per-program reports,
+> start with [synthesis.md](synthesis.md). The CSV remains the catalog
+> of record.
+
 Fred named the Tamlinux component **tam-ring**. All lessons and relevance
 notes below are framed for tam-ring: a holder/agent for application
 passwords, secrets, and OAuth2/OIDC access tokens on Tamlinux (Arch-based

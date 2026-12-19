@@ -1,7 +1,9 @@
 # Ideas from pizauth
 
 Checked against the source: pizauth 1.1.1, commit 37be603 (2026-10-22),
-read 2026-11-28. Earlier starter notes were replaced by this file.
+read 2026-11-28; re-verified 2026-12-19 at the same commit (clone HEAD
+unchanged; cited constants and files spot-checked). Earlier starter
+notes were replaced by this file.
 
 ## What it is
 

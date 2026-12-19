@@ -51,8 +51,27 @@ HOW DEEP THESE NOTES GO
 
 IN THIS REPOSITORY
 
-  Reference projects, read against their source (the commit is named in
-  each file):
+  Start here:
+
+    synthesis.md   best ideas gathered by topic from all 182 reports,
+                   plus licence corrections and Fred's open decisions
+
+  Catalog and research input (2026-12-19):
+
+    linux-authorization-credential-programs-2026-12-19.csv
+                   182-row catalog (154 main scope + 28 boundary)
+    linux-authorization-credential-programs-research-2026-12-19.md
+                   catalog summary, initial lessons, and open questions
+
+  Per-program reports:
+
+    182 files (<slug>.md), one per CSV row, checked 2026-12-19 against
+    primary repos/LICENSE files where public source exists (and capped
+    plainly at vendor docs/packaging where not). Run
+    tools/check-ideas.lua from the repository root to verify coverage.
+
+  Reference projects with local clones listed in sources (read against
+  their source; the commit is named in each file):
 
     oama.md      on-demand OAuth2 command, PKCE, device flow, storage
     pizauth.md   refresh lead time, http_listen, hooks, dump/restore,
