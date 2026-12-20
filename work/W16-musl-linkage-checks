@@ -1,0 +1,50 @@
+W16 MUSL LINKAGE CHECKS
+
+Date: 2026-12-20
+AI harness: agy 1.6.1
+AI model: gemini-helium-high
+Commits: see git log (this record is in the same commit)
+
+GUIDANCE
+
+  Fred: "Complete the tam-file and tam-ring portion of the Slice 4
+  follow-up for Tamlinux 0.8.9, Plan 79, K87. Investigate the libc.so
+  assumptions in both CLI test suites. Correct the checks to recognize
+  legitimate musl linkage while preserving their dependency restrictions.
+  Verify on Void glibc, Void musl, Alpine and Arch. Use a separate dated
+  void-linkage report. Commit your work and stop for coordinator review."
+
+  Fred: "1 alpine 3.25 is fine / 2 bump VERSION"
+
+DONE
+
+  - Updated tests/cli.sh to parse (NEEDED) under LC_ALL=C, require exactly
+    one dynamic dependency, and accept only libc.so (Void musl),
+    libc.so.<digits> (glibc), or libc.musl-<arch>.so.<digits> (Alpine
+    musl). Fixes the multi-line case match and non-numeric suffix gaps.
+  - Updated tests/polkit_cli.sh (previously masked when cli.sh failed
+    first on musl) to accept the same three libc SONAME forms, optional
+    libm.so.<digits> (folded into libc on musl), and libdbus-1.so.<digits>.
+    Rejects empty NEEDED output, whitespace/word-splitting, non-numeric
+    versions, unexpected libraries, and missing or duplicate libc entries.
+  - Bumped VERSION to 0.4.3 and updated ROADMAP.md current version line.
+    Planned milestone rows are left unchanged.
+  - Verified make test and make sanitize (TAM_PANE=) on Arch (libc.so.6,
+    libm.so.6, libdbus-1.so.3), and built and ran all 11 unit tests
+    (including test_gpg), cli.sh, polkit_cli.sh, and install.sh on Void
+    glibc, Void musl (libc.so, no libm), and Alpine 3.25.1
+    (libc.musl-x86_64.so.1, no libm).
+  - Verified 25 synthetic readelf stub cases (12 cli.sh, 13 polkit) on
+    both Arch (GNU grep) and Alpine 3.25.1 (BusyBox grep).
+
+FAILED
+
+  - Initial container runs hit missing lua55/lua5.5, Alpine linux-headers,
+    a missing atom/version.h from a manual copy (fixed by using tam-atom's
+    install target), and RUN_SESSION expansion when MAKE_TIMER= was empty
+    against stock lua5.5 (worked around with a pass-through RUN_SESSION).
+  - Headless TAM_PANE checks were skipped inside containers (TAM_PANE=).
+
+HANDOFF
+
+  - Ready for coordinator review on dev. No stage moves performed.

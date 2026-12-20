@@ -3,9 +3,17 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-19, with W15
+Updated: 2026-12-20, with W16
 
 STATE
+
+  0.4.3 on dev (W16): tests/cli.sh and tests/polkit_cli.sh recognize Void
+  musl (libc.so) and Alpine musl (libc.musl-<arch>.so.<digits>) alongside
+  glibc libc.so.N, parse (NEEDED) under LC_ALL=C, reject empty output,
+  multi-line/duplicate libc, and non-numeric suffixes. polkit_cli.sh keeps
+  libm.so.<digits> optional (absent on musl) and requires exactly one libc
+  entry. Verified on Arch, Void glibc, Void musl, and Alpine 3.25.1
+  (including synthetic readelf stub matrix).
 
   0.4.2 on dev (W15): links libtam-keymap.a for tam-atom 0.6.0.
 
