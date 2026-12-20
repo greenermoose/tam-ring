@@ -56,7 +56,7 @@ DESIGN
 
 BUILD AND TRY
 
-  Needs a C17 compiler, GNU Make, pkg-config, libtam 0.24.2 or later
+  Needs a C17 compiler, GNU Make, pkg-config, libtam 0.31.1 or later
   (with libtam-dbus for tam-ring-polkit), tam-atom (for tam-ring-polkit)
   and libdbus-1. At run time tam-ring needs curl and gpg; tam-ring-polkit
   needs polkitd and polkit-agent-helper-1 (socket-activated or setuid).

@@ -7,7 +7,7 @@ Every library and program tam-ring uses, why, and from which version.
     tam-ring (CLI):
       libc          POSIX.1-2008 plus explicit_bzero (glibc 2.25 or musl);
                     the only library linked dynamically
-      libtam        0.24.2 or later, static (libtam.a):
+      libtam        0.31.1 or later, static (libtam.a):
                     tam_ini, tam_xdg_path, tam_install_guard, tam_fs_lock,
                     tam_fs_write_atomic, tam_fs_read, tam_exec_opts,
                     tam_fs_mkdir_p, tam_sha256, tam_b64, tam_str_cat_json
@@ -15,7 +15,7 @@ Every library and program tam-ring uses, why, and from which version.
     tam-ring-polkit (graphical PolicyKit agent):
       libc, libm    dynamic
       libdbus-1     dynamic (used by libtam-dbus for system D-Bus)
-      libtam        0.24.2 or later, static (libtam.a + libtam-dbus.a)
+      libtam        0.31.1 or later, static (libtam.a, libtam-dbus.a, libtam-keymap.a)
       tam-atom      static (libatom.a) for native Wayland overlay UI
                     (zero GTK, zero GLib, zero GIO, zero GNOME)
 

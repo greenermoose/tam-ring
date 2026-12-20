@@ -3,9 +3,11 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-18, with W14
+Updated: 2026-12-19, with W15
 
 STATE
+
+  0.4.2 on dev (W15): links libtam-keymap.a for tam-atom 0.6.0.
 
   0.4.1 (W14): tam-ring-polkit exits 0 when the compositor closes at
   logout. Needs tam-atom 0.5.2.
