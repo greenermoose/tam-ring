@@ -28,7 +28,7 @@ RUN_SESSION  = $(if $(MAKE_TIMER),$(MAKE_TIMER) session,)
 RUN_STAGE    = $(if $(MAKE_TIMER),$(MAKE_TIMER) run,sh -c 'shift; exec "$$@"' _)
 
 # libtam, linked statically (it ships only libtam.a).
-LIBTAM_MIN = 0.24.2
+LIBTAM_MIN = 0.31.1
 export PKG_CONFIG_PATH := $(LIBTAM_PREFIX)/lib/pkgconfig:$(ATOM_PREFIX)/lib/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
 ifeq ($(filter clean _clean uninstall _uninstall,$(MAKECMDGOALS)),)
 LIBTAM_OK := $(shell $(PKG_CONFIG) --atleast-version=$(LIBTAM_MIN) libtam 2>/dev/null && echo yes)
@@ -37,6 +37,7 @@ $(error tam-ring needs libtam $(LIBTAM_MIN) or later; install it, or add its pkg
 endif
 LIBTAM_CFLAGS := $(shell $(PKG_CONFIG) --cflags libtam)
 LIBTAM_LIBS := $(shell $(PKG_CONFIG) --libs libtam)
+LIBTAM_KEYMAP_LIBS := $(shell $(PKG_CONFIG) --libs libtam-keymap)
 LIBTAM_DBUS_CFLAGS := $(shell $(PKG_CONFIG) --cflags libtam-dbus)
 LIBTAM_DBUS_LIBS := $(shell $(PKG_CONFIG) --libs libtam-dbus)
 ATOM_CFLAGS := $(if $(wildcard $(ATOM_PREFIX)/include/atom/atom.h),-I$(ATOM_PREFIX)/include,$(shell $(PKG_CONFIG) --cflags tam-atom))
@@ -49,7 +50,7 @@ override CFLAGS += -std=c17 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wvla \
 	-Isrc $(LIBTAM_CFLAGS) -ffile-prefix-map=$(CURDIR)=. -MMD -MP
 
 POLKIT_CFLAGS = $(ATOM_CFLAGS) $(LIBTAM_DBUS_CFLAGS)
-POLKIT_LIBS = $(ATOM_LIBS) $(LIBTAM_DBUS_LIBS) $(LIBTAM_LIBS) -lm
+POLKIT_LIBS = $(ATOM_LIBS) $(LIBTAM_KEYMAP_LIBS) $(LIBTAM_DBUS_LIBS) $(LIBTAM_LIBS) -lm
 
 CORE_SRCS = src/access.c src/authorize.c src/config.c src/crypt.c src/http.c src/json.c \
 	src/listen.c src/pkce.c src/printenv.c src/record.c src/secret.c \
