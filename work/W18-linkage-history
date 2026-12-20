@@ -1,0 +1,24 @@
+W18 BEAR SWAMP DOCUMENTATION
+
+Date: 2026-12-20
+AI harness: Codex CLI 0.179.0
+AI model: gpt-6.3-astra
+Commits: 4e90397, 8617920, 48b4834 (reviewed)
+
+GUIDANCE
+
+  Fred: "Clean up all documentation and plans to ensure agents don't
+  repeat work or do anything not necessary for moving the project
+  forward."
+
+DONE
+
+  Checked VERSION and work records against the roadmap.
+
+FAILED
+
+  Nothing. Documentation only.
+
+HANDOFF
+
+  Password accounts and presets have no assigned version.

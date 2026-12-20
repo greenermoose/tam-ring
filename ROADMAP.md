@@ -12,7 +12,7 @@ graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
   milestone (0.4.0, `access` and `renew`) are built and wait for Fred to
   try them with a real account. PH07's graphical PolicyKit agent has run
   in the Tamlinux session since 0.7.20; its live acceptance checks are
-  not recorded. 0.4.2 is next.
+  not recorded. Password accounts remain planned.
 - **Versioning:** Semantic versioning; before `1.0.0` the minor marks a
   phase and the patch a milestone within it. `1.0.0` is the
   security-reviewed release.
@@ -52,7 +52,7 @@ graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
   mail programs in with an app password. A `kind = password` account
   keeps it gpg-encrypted in the same store, and `tam-ring access` prints
   it, so `mbsync` and `msmtp` use one credential command for every
-  account (`plans/P04-access-and-renewal.md`, 0.4.2).
+  account (`plans/P04-access-and-renewal.md`).
 - **Broadened authorization remit (2026-12-04):** `tam-ring` owns
   Tamlinux's native authorization surfaces beyond OAuth2/app passwords,
   starting with the graphical PolicyKit agent (`tam-ring-polkit`) for
@@ -107,9 +107,11 @@ All four rows were built on 2026-11-28 inside the one version `0.2.0`
 | --- | --- | --- |
 | **0.4.0** | `access` with `refresh_before_expiry` and kept refresh token, `renew`, transient and needs-a-new-login exit statuses | Built 2026-12-09; waits for Fred |
 | **0.4.1** | Fix: `tam-ring-polkit` exits cleanly when the compositor closes at logout | Built (2026-12-18) |
-| **0.4.2** | Password accounts: `kind = password`, `tam-ring password` without echo, `access` prints the password, no secret in `argv` or output | Planned |
-| **0.4.3** | `google` and `microsoft` presets: endpoints, default scopes, `auth_uri_fields`, Microsoft `tenant`, reserved fields refused | Planned |
-| **0.4.4** | Daily-use pass with `mbsync` and `msmtp`, lock wait shorter than the mail tool's own wait | Planned |
+| **0.4.2** | Link libtam-keymap | Done |
+| **0.4.3–0.4.4** | musl linkage and readelf failure checks | Done |
+| Unassigned | Password accounts: `kind = password`, `tam-ring password` without echo, `access` prints the password, no secret in `argv` or output | Planned |
+| Unassigned | `google` and `microsoft` presets: endpoints, default scopes, `auth_uri_fields`, Microsoft `tenant`, reserved fields refused | Planned |
+| Unassigned | Daily-use pass with `mbsync` and `msmtp`, lock wait shorter than the mail tool's own wait | Planned |
 
 ### Phase PH05: Device code flow, secret commands, and keyring (0.5.x) — [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md)
 

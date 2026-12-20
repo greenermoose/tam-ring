@@ -3,7 +3,7 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-20, with W17
+Updated: 2026-12-20, with W18
 
 STATE
 
@@ -55,15 +55,15 @@ STATE
   (P02); the browser login (PH03) comes before the device login (PH05).
   Decided 2026-11-29: tam-ring stores app passwords too (W5): a
   kind = password account, set with tam-ring password and printed by
-  tam-ring access (plans/P04-access-and-renewal.md, 0.4.2). It comes
+  tam-ring access (plans/P04-access-and-renewal.md). It comes
   after PH03's browser login, in roadmap order.
 
 
 NEXT
 
   1. Fred tries 0.4.0 access and renew against an authorized account.
-  2. Then password accounts (0.4.2), then provider presets (0.4.3),
-     daily use (0.4.4), then PH05 and PH06, one plan at a time.
+  2. Password accounts, provider presets and daily use remain planned.
+     Allocate versions when implementing. See P04.
 
 
 WAITING FOR FRED
