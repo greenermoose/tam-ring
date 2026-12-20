@@ -105,6 +105,9 @@ _check:
 	@$(RUN_STAGE) "Unit tests" sh -c 'for t in "$$@"; do echo "Running $$t"; "$$t" || exit 1; done' _ $(TEST_BINS)
 	@$(RUN_STAGE) "CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" sh tests/cli.sh "$(B)/tam-ring" "$(VERSION)"
 	@$(RUN_STAGE) "Polkit CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" TAM_PANE="$(TAM_PANE)" sh tests/polkit_cli.sh "$(B)/tam-ring-polkit" "$(VERSION)"
+ifneq ($(TAM_RING_SANITIZE),1)
+	@$(RUN_STAGE) "readelf regression" sh tests/readelf_regression.sh "$(B)/tam-ring" "$(B)/tam-ring-polkit" "$(VERSION)"
+endif
 	@$(RUN_STAGE) "Install check" sh -c 'rm -rf "$$1/install-check" && $(MAKE) --no-print-directory -s TIMING=0 install B="$$1" PREFIX="$$2" DESTDIR="$$3/install-check" >/dev/null && sh tests/install.sh "$$1/install-check" "$$2/bin"' _ "$(B)" "$(CHECK_PREFIX)" "$(CURDIR)/$(B)"
 
 test:

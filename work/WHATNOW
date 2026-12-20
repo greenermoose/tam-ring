@@ -3,9 +3,15 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-20, with W16
+Updated: 2026-12-20, with W17
 
 STATE
+
+  0.4.4 on dev (W17): tests/cli.sh and tests/polkit_cli.sh check
+  readelf -d exit status before parsing NEEDED output (rejects valid
+  libc lines followed by exit 1), with tests/readelf_regression.sh
+  wired into Makefile _check. Preserves optional readelf and
+  TAM_RING_SANITIZE=1 rules. No runtime behaviour change.
 
   0.4.3 on dev (W16): tests/cli.sh and tests/polkit_cli.sh recognize Void
   musl (libc.so) and Alpine musl (libc.musl-<arch>.so.<digits>) alongside

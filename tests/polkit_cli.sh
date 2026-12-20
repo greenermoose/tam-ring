@@ -33,28 +33,33 @@ head -n 2 "$t/polkit.ppm" | grep -q "800 600" || fail "--screenshot wrong dimens
 # optional libm (folded into libc on musl), and libdbus-1
 # (zero GTK/GLib/GIO/Qt/GNOME).
 if [ "${TAM_RING_SANITIZE:-}" != 1 ] && command -v readelf >/dev/null 2>&1; then
-	needed=$(LC_ALL=C readelf -d "$bin" |
-		sed -n 's/.*(NEEDED)[^[]*\[\([^]]*\)\].*/\1/p')
-	if [ -z "$needed" ]; then
-		fail "readelf found no dynamic dependencies for tam-ring-polkit"
+	rc=0
+	LC_ALL=C readelf -d "$bin" >"$t/dynamic" || rc=$?
+	if [ "$rc" -ne 0 ]; then
+		fail "readelf -d exited $rc for tam-ring-polkit"
 	else
-		libc_count=0
-		while IFS= read -r lib; do
-			if printf '%s\n' "$lib" |
-				LC_ALL=C grep -Eq '^(libc\.so|libc\.so\.[0-9]+|libc\.musl-[A-Za-z0-9_-]+\.so\.[0-9]+)$'; then
-				libc_count=$((libc_count + 1))
-			elif printf '%s\n' "$lib" | LC_ALL=C grep -Eq '^libm\.so\.[0-9]+$'; then
-				:
-			elif printf '%s\n' "$lib" | LC_ALL=C grep -Eq '^libdbus-1\.so\.[0-9]+$'; then
-				:
-			else
-				fail "unexpected linked library in tam-ring-polkit: $lib"
-			fi
-		done <<EOF
+		needed=$(sed -n 's/.*(NEEDED)[^[]*\[\([^]]*\)\].*/\1/p' "$t/dynamic")
+		if [ -z "$needed" ]; then
+			fail "readelf found no dynamic dependencies for tam-ring-polkit"
+		else
+			libc_count=0
+			while IFS= read -r lib; do
+				if printf '%s\n' "$lib" |
+					LC_ALL=C grep -Eq '^(libc\.so|libc\.so\.[0-9]+|libc\.musl-[A-Za-z0-9_-]+\.so\.[0-9]+)$'; then
+					libc_count=$((libc_count + 1))
+				elif printf '%s\n' "$lib" | LC_ALL=C grep -Eq '^libm\.so\.[0-9]+$'; then
+					:
+				elif printf '%s\n' "$lib" | LC_ALL=C grep -Eq '^libdbus-1\.so\.[0-9]+$'; then
+					:
+				else
+					fail "unexpected linked library in tam-ring-polkit: $lib"
+				fi
+			done <<EOF
 $needed
 EOF
-		[ "$libc_count" -eq 1 ] ||
-			fail "expected exactly one libc dependency in tam-ring-polkit, got $libc_count: $needed"
+			[ "$libc_count" -eq 1 ] ||
+				fail "expected exactly one libc dependency in tam-ring-polkit, got $libc_count: $needed"
+		fi
 	fi
 fi
 

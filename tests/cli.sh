@@ -242,15 +242,20 @@ unset listen_timeout
 
 # Only libc is linked dynamically (glibc, Void musl, or Alpine musl).
 if [ "${TAM_RING_SANITIZE:-}" != 1 ] && command -v readelf >/dev/null 2>&1; then
-	needed=$(LC_ALL=C readelf -d "$bin" |
-		sed -n 's/.*(NEEDED)[^[]*\[\([^]]*\)\].*/\1/p')
-	if [ -z "$needed" ]; then
-		fail "readelf found no dynamic dependencies"
-	elif [ "$(printf '%s\n' "$needed" | wc -l)" -ne 1 ]; then
-		fail "binary links more than one library: $needed"
-	elif ! printf '%s\n' "$needed" |
-		LC_ALL=C grep -Eq '^(libc\.so|libc\.so\.[0-9]+|libc\.musl-[A-Za-z0-9_-]+\.so\.[0-9]+)$'; then
-		fail "linked libraries: $needed"
+	rc=0
+	LC_ALL=C readelf -d "$bin" >"$t/dynamic" || rc=$?
+	if [ "$rc" -ne 0 ]; then
+		fail "readelf -d exited $rc"
+	else
+		needed=$(sed -n 's/.*(NEEDED)[^[]*\[\([^]]*\)\].*/\1/p' "$t/dynamic")
+		if [ -z "$needed" ]; then
+			fail "readelf found no dynamic dependencies"
+		elif [ "$(printf '%s\n' "$needed" | wc -l)" -ne 1 ]; then
+			fail "binary links more than one library: $needed"
+		elif ! printf '%s\n' "$needed" |
+			LC_ALL=C grep -Eq '^(libc\.so|libc\.so\.[0-9]+|libc\.musl-[A-Za-z0-9_-]+\.so\.[0-9]+)$'; then
+			fail "linked libraries: $needed"
+		fi
 	fi
 fi
 

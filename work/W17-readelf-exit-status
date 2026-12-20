@@ -1,0 +1,42 @@
+W17 READELF EXIT STATUS
+
+Date: 2026-12-20
+AI harness: agy 1.6.1
+AI model: gemini-helium-high
+Commits: see git log (this record is in the same commit)
+
+GUIDANCE
+
+  Fred approved the follow-up plan to check readelf exit status before
+  parsing NEEDED output, add regression coverage for a valid libc line
+  followed by exit 1, bump VERSION to 0.4.4, and keep TAM_PANE=.
+
+DONE
+
+  - 0.4.4: updated tests/cli.sh and tests/polkit_cli.sh to capture
+    LC_ALL=C readelf -d output into a temp file and check its exit
+    status before running sed, reporting "readelf -d exited <rc>" and
+    skipping parsing via else so fail() does not fall through.
+    Preserves optional readelf (command -v guard) and TAM_RING_SANITIZE=1
+    skip rules.
+  - Added tests/readelf_regression.sh and wired it into Makefile _check
+    (when TAM_RING_SANITIZE is not 1) to verify both cli.sh and
+    polkit_cli.sh reject a valid libc.so.6 line followed by readelf
+    exit 1.
+  - Bumped VERSION to 0.4.4 and updated ROADMAP.md current version line.
+    Planned milestone rows are left unchanged.
+  - Verified make test and make sanitize (TAM_PANE=) on Arch Linux, and
+    _check (plus full 31-case stub matrix across cli.sh and
+    polkit_cli.sh incl. missing readelf and sanitizer skip) on Arch,
+    Void x86_64 glibc, Void x86_64-musl, and Alpine 3.25.1 (BusyBox
+    grep).
+
+FAILED
+
+  - None. Headless TAM_PANE checks were skipped (TAM_PANE=). Container
+    runs used a pass-through RUN_SESSION override for install-check
+    when MAKE_TIMER= was empty; Makefile RUN_SESSION was left unchanged.
+
+HANDOFF
+
+  - Ready for coordinator review on dev. No stage moves performed.

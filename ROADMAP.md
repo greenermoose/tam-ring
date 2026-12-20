@@ -7,7 +7,7 @@ native zero-GTK/zero-GNOME authorization agents starting with the
 graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
 `libtam-dbus`.
 
-- **Current version:** `0.4.3` (branch `dev`)
+- **Current version:** `0.4.4` (branch `dev`)
 - **Progress:** 1 of 9 phases done (PH01). PH02, PH03 and the first PH04
   milestone (0.4.0, `access` and `renew`) are built and wait for Fred to
   try them with a real account. PH07's graphical PolicyKit agent has run
