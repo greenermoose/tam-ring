@@ -3,9 +3,13 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-20, with W18
+Updated: 2026-12-23, with W19
 
 STATE
+
+  W19 proposes PH10, a password store for Chromium
+  (plans/P10-password-store.md). Do not build it until Fred answers its
+  open points.
 
   0.4.4 on dev (W17): tests/cli.sh and tests/polkit_cli.sh check
   readelf -d exit status before parsing NEEDED output (rejects valid
@@ -68,6 +72,7 @@ NEXT
 
 WAITING FOR FRED
 
+  - Answer the three open points in plans/P10-password-store.md.
   - Try 0.2.0: make test (it runs gpg with a throwaway key, never
     yours), then add gpg_recipient to [storage] in his tam-ring.ini and
     run build/tam-ring printenv. PH02 is done when he has.

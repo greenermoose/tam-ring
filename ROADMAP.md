@@ -8,7 +8,7 @@ graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
 `libtam-dbus`.
 
 - **Current version:** `0.4.4` (branch `dev`)
-- **Progress:** 1 of 9 phases done (PH01). PH02, PH03 and the first PH04
+- **Progress:** 1 of 9 phases done (PH01), and PH10 is proposed. PH02, PH03 and the first PH04
   milestone (0.4.0, `access` and `renew`) are built and wait for Fred to
   try them with a real account. PH07's graphical PolicyKit agent has run
   in the Tamlinux session since 0.7.20; its live acceptance checks are
@@ -30,6 +30,7 @@ graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
 | **PH07** | 0.7.x | Native graphical PolicyKit agent (`tam-ring-polkit`) for `tam-pane` on `tam-atom` + `libtam-dbus` | [P07-polkit-graphical-agent.md](plans/P07-polkit-graphical-agent.md) | In progress |
 | **PH08** | 0.8.x | Console / VT PolicyKit agent (`tam-ring-tty-polkit`) on `tam_tty` | [P08-polkit-console-agent.md](plans/P08-polkit-console-agent.md) | Planned |
 | **PH09** | 0.9.x | GPG `pinentry` (`tam-ring-pinentry`) and `SSH_ASKPASS`/`SUDO_ASKPASS` (`tam-ring-askpass`) | [P09-pinentry-and-askpass.md](plans/P09-pinentry-and-askpass.md) | Planned |
+| **PH10** | 0.10.x | Password store (`tam-ring-secrets`) that holds the key to Chromium's saved logins | [P10-password-store.md](plans/P10-password-store.md) | Proposed; waits for Fred |
 
 ## Decided
 
@@ -148,6 +149,16 @@ All four rows were built on 2026-11-28 inside the one version `0.2.0`
 | --- | --- | --- |
 | **0.9.0** | `tam-ring-pinentry`: Assuan protocol over stdin/stdout with shared `tam-atom` overlay prompt and `tam_tty` fallback | Planned |
 | **0.9.1** | `tam-ring-askpass`: `SSH_ASKPASS` / `SUDO_ASKPASS` prompt reusing the same graphical/console surface | Planned |
+
+### Phase PH10: Password store (0.10.x), proposed — [P10-password-store.md](plans/P10-password-store.md)
+
+| Version | Milestone | Status |
+| --- | --- | --- |
+| **0.10.0** | Fake store for tests; record what Chromium does when a store is empty, locked, cancelled or stopped | Proposed |
+| **0.10.1** | `tam-ring-secrets`: gpg-encrypted entries over D-Bus, started on demand, exits when idle | Proposed |
+| **0.10.2** | Unlock through `tam-ring-pinentry`, cancel, and lock before sleep | Proposed |
+| **0.10.3** | `enable`, `disable`, and `import` from another store | Proposed |
+| **0.10.4** | Chromium keeps its logins on all four rootstocks; Fred's daily use | Proposed |
 
 ## How a milestone is done
 

@@ -21,6 +21,8 @@ Each row below is its own version, landed in the order shown.
     the first to need them.)
 - **0.5.1 — Secret Service backend:**
   - A Secret Service backend through `secret-tool`, record on stdin.
+  - This reads from a store; it does not provide one. Providing one is
+    proposed in `P10-password-store.md`.
 - **0.5.2 — status output:**
   - `tam-ring show <account> [--json]`: expiry and state, tokens hidden,
     JSON with a format version field (`tam_str_cat_json`).
