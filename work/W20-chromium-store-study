@@ -1,0 +1,37 @@
+W20 WHAT CHROMIUM DOES WHEN A PASSWORD STORE MISBEHAVES
+
+Date: 2026-12-23
+AI harness: Claude Code 2.1.357
+AI model: claude-opus-5-6
+
+GUIDANCE
+
+  Fred: "yes, do the Chromium study first"
+
+DONE
+
+  - tests/fake_secrets.c, a fake store with 14 kinds of behaviour.
+  - tests/cookie_server.c and tests/browser_store.sh, which open copies of
+    one profile against each and report what survives.
+  - Results and four rules in plans/P10-password-store.md.
+  VERSION is unchanged: no program changed.
+
+RAN
+
+  17 cases on each of four Chromium 159 builds, headless, in containers
+  with no network: Arch, Alpine, Void (musl), and Gentoo's build on Arch.
+  All four agreed. Two more cases, a store started by D-Bus at once and
+  after 5 s, ran on Arch and Alpine. Seven cases ran with the fake store
+  under the address and undefined behaviour sanitizers, without reports.
+  secret-tool could store, find and unlock with the fake store.
+
+FAILED FIRST
+
+  - The web page answered one connection at a time and stuck on a spare
+    one, which looked like Chromium hanging. It now forks.
+  - Stock Alpine and Void Chromium aborted when left open: the known
+    graphics sandbox crash. The final runs preload Tamlinux's pwrite fix.
+
+HANDOFF
+
+  Stop here until Fred answers the open points in P10.

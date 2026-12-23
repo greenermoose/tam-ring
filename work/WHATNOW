@@ -3,9 +3,12 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-23, with W19
+Updated: 2026-12-23, with W20
 
 STATE
+
+  W20 did the PH10 study. Chromium drops every cookie when a password
+  store cancels, fails or takes over 3 seconds. Rules are in P10.
 
   W19 proposes PH10, a password store for Chromium
   (plans/P10-password-store.md). Do not build it until Fred answers its
