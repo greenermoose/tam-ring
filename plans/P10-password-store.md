@@ -1,8 +1,8 @@
 # P10: Password store for Chromium and other programs (0.10.x)
 
 - **Phase:** PH10
-- **Status:** proposed 2026-12-23; the 0.10.0 study is done and nothing
-  else is started. Waits for Fred's answers under Open points
+- **Status:** not planned (Fred, 2026-12-23). The 0.10.0 study is done and
+  kept for reference; nothing else was started. See Decided
 - **Versions:** 0.10.0–0.10.4
 
 ## Goal
@@ -56,7 +56,8 @@ with the old key.
 
 The results were the same for Chromium 159 on Arch, Alpine and Void and the
 build Gentoo uses (run on Arch), except that the D-Bus start was tried on
-Arch and Alpine only. Each case began with one cookie and one password. `tests/browser_store.sh` repeats it with `tests/fake_secrets.c`.
+Arch and Alpine only. Each case began with one cookie and one password.
+`tests/browser_store.sh` repeats it with `tests/fake_secrets.c`.
 Chromium asked for a plain session, so that part of the design holds.
 
 The fake store speaks the standard interface, so other stores, such as
@@ -153,7 +154,7 @@ sandboxed programs through the desktop portal.
 
 ## Open points
 
-In the order they matter:
+None while this is not planned. If it is taken up again, these come first:
 
 1. **Should `tam-ring` provide the Secret Service at all?** Yes means a new
    program that guards secrets, to maintain and review, and a new way to be
@@ -166,6 +167,9 @@ In the order they matter:
 
 ## Decided
 
-- 2026-12-23, Fred: do the Chromium study first. Nothing else is decided.
+- 2026-12-23, Fred: do the Chromium study first.
+- 2026-12-23, Fred, after the study: the password store is not planned. A
+  store that fails signs the user out of every site. Encrypting the disk and
+  backups protects saved logins from a copy without that risk.
 - Background: the same day Fred dropped `oo7` from Tamlinux 0.8.11, naming
   `tam-ring` as our own solution, and asked for this plan.
