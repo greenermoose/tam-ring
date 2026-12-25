@@ -26,6 +26,10 @@ export TIMING
 MAKE_TIMER  := $(if $(wildcard $(CURDIR)/tools/make-timer.lua),$(LUA) $(CURDIR)/tools/make-timer.lua,)
 RUN_SESSION  = $(if $(MAKE_TIMER),$(MAKE_TIMER) session,)
 RUN_STAGE    = $(if $(MAKE_TIMER),$(MAKE_TIMER) run,sh -c 'shift; exec "$$@"' _)
+RUN_EACH     = $(if $(MAKE_TIMER),$(MAKE_TIMER) each,sh -c 'shift; for c; do sh -c "$$c" || exit 1; done' _)
+# Build stages use every CPU, or share the jobs of an outer "make -j".
+JOBS        ?= $(shell nproc)
+PAR          = $(if $(findstring jobserver,$(MAKEFLAGS)),,-j$(JOBS))
 
 # libtam, linked statically (it ships only libtam.a).
 LIBTAM_MIN = 0.31.1
@@ -72,7 +76,7 @@ all:
 	+@$(RUN_SESSION) "tam-ring: all" $(MAKE) --no-print-directory _all
 
 _all:
-	@$(RUN_STAGE) "Build tam-ring and tam-ring-polkit" $(MAKE) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit
+	@$(RUN_STAGE) "Build tam-ring and tam-ring-polkit" $(MAKE) $(PAR) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit
 
 $(B)/polkit_%.o: src/polkit_%.c VERSION Makefile
 	@mkdir -p $(@D)
@@ -101,8 +105,8 @@ check:
 	+@$(RUN_SESSION) "tam-ring: check" $(MAKE) --no-print-directory _check
 
 _check:
-	@$(RUN_STAGE) "Build tam-ring, polkit agent, and tests" $(MAKE) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS)
-	@$(RUN_STAGE) "Unit tests" sh -c 'for t in "$$@"; do echo "Running $$t"; "$$t" || exit 1; done' _ $(TEST_BINS)
+	@$(RUN_STAGE) "Build tam-ring, polkit agent, and tests" $(MAKE) $(PAR) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS)
+	@$(RUN_EACH) "Unit tests" $(TEST_BINS)
 	@$(RUN_STAGE) "CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" sh tests/cli.sh "$(B)/tam-ring" "$(VERSION)"
 	@$(RUN_STAGE) "Polkit CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" TAM_PANE="$(TAM_PANE)" sh tests/polkit_cli.sh "$(B)/tam-ring-polkit" "$(VERSION)"
 ifneq ($(TAM_RING_SANITIZE),1)
@@ -133,7 +137,7 @@ install:
 	+@$(RUN_SESSION) "tam-ring: install" $(MAKE) --no-print-directory _install
 
 _install:
-	@$(RUN_STAGE) "Build tam-ring and tam-ring-polkit" $(MAKE) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit
+	@$(RUN_STAGE) "Build tam-ring and tam-ring-polkit" $(MAKE) $(PAR) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit
 	@$(RUN_STAGE) "Install tam-ring" sh -c 'install -Dm755 "$$1" "$$2/tam-ring" && install -Dm755 "$$3" "$$2/tam-ring-polkit" && install -d "$$4" && sed "s|@BINDIR@|$$5|g" systemd/tam-ring-polkit.service.in > "$$4/tam-ring-polkit.service" && chmod 644 "$$4/tam-ring-polkit.service"' _ \
 		"$(B)/tam-ring" "$(DESTDIR)$(BINDIR)" "$(B)/tam-ring-polkit" "$(DESTDIR)$(SYSTEMD_USER_DIR)" "$(BINDIR)"
 
