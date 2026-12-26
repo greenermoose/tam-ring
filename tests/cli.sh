@@ -18,8 +18,11 @@ cat >"$t/bin/gpg" <<'EOF'
 exec cat
 EOF
 chmod 755 "$t/bin/gpg"
-cat >"$t/bin/curl" <<'EOF'
+cat >"$t/bin/curl" <<EOF
 #!/bin/sh
+urls="$t/token-urls"
+EOF
+cat >>"$t/bin/curl" <<'EOF'
 for arg in "$@"; do
 	case "$arg" in
 	http://127.0.0.1:*|http://localhost:*)
@@ -27,7 +30,7 @@ for arg in "$@"; do
 		;;
 	esac
 done
-cat >/dev/null
+grep '^url' >>"$urls"
 printf '{"access_token":"TEST-ACCESS","refresh_token":"TEST-REFRESH","token_type":"Bearer","expires_in":3600}\n200'
 EOF
 chmod 755 "$t/bin/curl"
@@ -213,6 +216,34 @@ callback "state=$state&code=test-code"
 wait "$pid"; rc=$?
 [ "$rc" -eq 0 ] || fail "authorize exited $rc: $(cat "$t/err")"
 has err "authorization complete"
+
+# provider = google: the user gives only their own values, and the code
+# goes to Google's token endpoint.
+cat >"$t/google.ini" <<'EOF'
+[storage]
+gpg_recipient = TEST-KEY
+
+[account.gmail]
+provider = google
+client_id = id-123
+redirect_uri = http://127.0.0.1/cb
+EOF
+: >"$t/token-urls"
+own_cfg=$cfg
+cfg="$t/google.ini"
+start_authorize gmail
+wait_url
+has out "https://accounts.google.com/o/oauth2/v2/auth?response_type=code"
+has out "scope=https%3A%2F%2Fmail.google.com%2F&"
+callback "state=$(url_field state)&code=test-code"
+wait "$pid"; rc=$?
+[ "$rc" -eq 0 ] || fail "google authorize exited $rc: $(cat "$t/err")"
+grep -qF '"https://oauth2.googleapis.com/token"' "$t/token-urls" ||
+	fail "the code went to: $(cat "$t/token-urls")"
+[ "$(wc -l <"$t/token-urls")" -eq 1 ] || fail "more than one token request"
+run 0 -c "$cfg" access gmail
+[ "$(cat "$t/out")" = TEST-ACCESS ] || fail "access gmail printed no token"
+cfg=$own_cfg
 
 start_authorize --nohint work
 wait_url

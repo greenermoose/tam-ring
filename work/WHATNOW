@@ -3,9 +3,13 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-26, with W23
+Updated: 2026-12-26, with W24
 
 STATE
+
+  0.4.7 on dev (W24): provider = google and provider = yahoo. The
+  account holds only the user's own values. Yahoo takes an app password
+  only. Tested with made-up accounts. Not installed on bosgame.
 
   0.4.6 on dev (W23): app password accounts. An account with
   kind = password takes no other key; tam-ring password stores the
@@ -73,8 +77,8 @@ STATE
 NEXT
 
   1. Fred tries 0.4.0 access and renew against an authorized account.
-  2. Provider presets for Gmail and Yahoo (Tamlinux slice NB11), then
-     daily use. Allocate versions when implementing. See P04.
+  2. Daily use from mbsync and msmtp, after Tamlinux slices NB12 to
+     NB15. See P04.
   3. The security review (Tamlinux slice NB15) should weigh B1 and B2:
      libtam can leave copies of a secret in freed memory, and that now
      includes app passwords.
@@ -115,6 +119,9 @@ WATCH OUT
     (tam_str, realloc) leave copies behind.
   - make test must not read playpen/ or the user's gpg keys.
   - Only libc may be linked dynamically; tests/cli.sh checks it.
+  - Preset values are the providers' published ones. Check the pages named
+    in src/config.c before changing one. tests/test_config.c repeats them
+    on purpose.
   - An app password is a secret like a token: never on argv, in the
     environment, in error messages or in printenv output. tests/password.sh
     searches every file it writes for one.

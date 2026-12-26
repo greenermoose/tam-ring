@@ -60,6 +60,9 @@ kind = password
 auth_uri = https://auth.example.com/authorize
 token_uri = https://auth.example.com/token
 client_id = id-123
+
+[account.yahoo]
+provider = yahoo
 EOF2
 
 # Nothing stored yet: exit 3 and the command to run.
@@ -133,6 +136,15 @@ sed 's/^kind = password$/auth_uri = https:\/\/a.example\/a\ntoken_uri = https:\/
 run 3 '' -c "$t/changed.ini" access mail
 says "run tam-ring authorize"
 prints ""
+
+# A provider that takes only app passwords needs no other line.
+run 3 '' access yahoo
+says "run tam-ring password yahoo"
+run 2 '' authorize yahoo
+says "run tam-ring password yahoo"
+run 0 'LEAKSIX\n' password yahoo
+run 0 '' access yahoo
+prints "LEAKSIX"
 
 # On a terminal.
 "$tty_test" "$bin" "$cfgdir/tam-ring.ini" || fail "test_password_tty"

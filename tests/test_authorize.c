@@ -80,6 +80,33 @@ static void test_full_url(void)
 	ring_config_free(&cfg);
 }
 
+/* A Gmail account that gives only the user's own values. */
+static void test_google_url(void)
+{
+	struct ring_config cfg;
+	struct ring_account *a = parse_account(
+		"[account.gmail]\nprovider = google\nclient_id = id-123\n"
+		"client_secret = SEKRIT\nlogin_hint = me@example.com\n", &cfg);
+	CHECK(a != NULL);
+	if (a) {
+		struct ring_pkce p;
+		setup_pkce(&p);
+		char *url = NULL;
+		char err[256] = "";
+		CHECK(ring_auth_url(a, &p, "S", "127.0.0.1:43210", "/", false,
+		                    &url, NULL, err, sizeof err) == 0);
+		CHECK(url && strcmp(url,
+			"https://accounts.google.com/o/oauth2/v2/auth"
+			"?response_type=code&client_id=id-123"
+			"&redirect_uri=http%3A%2F%2F127.0.0.1%3A43210%2F"
+			"&scope=https%3A%2F%2Fmail.google.com%2F&state=S"
+			"&code_challenge=ch-_test&code_challenge_method=S256"
+			"&login_hint=me%40example.com") == 0);
+		free(url);
+	}
+	ring_config_free(&cfg);
+}
+
 static void test_plain_and_nohint(void)
 {
 	struct ring_config cfg;
@@ -168,6 +195,7 @@ static void test_size_and_refusals(void)
 int main(void)
 {
 	test_full_url();
+	test_google_url();
 	test_plain_and_nohint();
 	test_size_and_refusals();
 	return finish("test_authorize");

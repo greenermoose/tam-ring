@@ -1,6 +1,6 @@
 # Data structures
 
-As built in 0.4.6. The headers in `src/` are the source of truth.
+As built in 0.4.7. The headers in `src/` are the source of truth.
 
 ## The modules
 
@@ -43,8 +43,11 @@ One `[account.<name>]` section. Every string is NULL when not set.
 
     name                    letters, digits, @ . _ + -; up to 64; not
                             starting with "." (it names state files)
-    kind                    oauth2 (the default) or password
+    provider                google, yahoo or none
+    kind                    oauth2 or password; the default is the
+                            provider's, or oauth2 without one
     kind_set                whether the section gave it
+    scopes_preset           whether the scopes came from the provider
     auth_uri, token_uri     https:// with a host and no #fragment
     client_id               or client_id_cmd: exactly one
     client_secret           or client_secret_cmd: at most one; secret
@@ -54,8 +57,16 @@ One `[account.<name>]` section. Every string is NULL when not set.
     login_hint              no spaces
     refresh_before_expiry   seconds, or -1 to use [general]
 
-A password account has a kind and nothing else: any key below it in this
-list is an error, and so is a `password` key in any account.
+A password account has a kind, a provider if you like, and nothing else:
+any other key in this list is an error, and so is a `password` key in any
+account.
+
+The `presets` table in `src/config.c` holds what each provider publishes,
+with the pages it came from. `apply_provider` fills it in after the parse,
+so the order of the lines does not matter. It sets `auth_uri` and
+`token_uri`, which such an account may not set itself, and `scopes` when
+the account gives none. Yahoo has no OAuth2 values, so `kind = oauth2` is
+refused there.
 
 `ring_account_refresh` gives the lead time that applies.
 

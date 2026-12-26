@@ -1,9 +1,9 @@
 # P04: Transparent access, renewal, provider presets, and app passwords (0.4.x)
 
 - **Phase:** PH04
-- **Status:** in progress. 0.4.0 and 0.4.6 built; neither has been tried with a
-  real account.
-- **Versions:** 0.4.0 and 0.4.6. Maintenance used 0.4.1–0.4.5. Future versions are
+- **Status:** in progress. 0.4.0, 0.4.6 and 0.4.7 built; none has been tried
+  with a real account.
+- **Versions:** 0.4.0, 0.4.6 and 0.4.7. Maintenance used 0.4.1–0.4.5. Future versions are
   unassigned.
 
 ## Goal
@@ -43,11 +43,23 @@ Each row below is its own version, landed in the order shown.
     `printenv` (and later `show`) say whether a password is stored,
     never what it is.
   - The password is wiped from memory like a token (`ring_wipe`).
-- **provider presets:**
-  - `provider = google | microsoft` presets filling `auth_uri`,
-    `token_uri`, default `scopes` and `auth_uri_fields` (for example
-    Google's `access_type=offline`), with `tenant` for Microsoft.
-    `auth_uri_fields` may not set a field tam-ring sets itself.
+- **0.4.7 — Gmail and Yahoo presets (built 2026-12-26):**
+  - `provider = google` fills in `auth_uri`, `token_uri` and, unless the
+    account gives its own, `scopes`. The default kind is `oauth2`;
+    `kind = password` is for a Google app password.
+  - `provider = yahoo` makes a password account. `kind = oauth2` is
+    refused, because Yahoo offers its mail scopes only to approved apps.
+  - A preset account may not set `auth_uri` or `token_uri`, so a mistake
+    cannot send a secret to another host.
+  - `auth_uri_fields` was planned here and is not needed: Google always
+    gives desktop apps a refresh token, so `access_type=offline` is not
+    sent.
+  - This changes 0.4.6: a password account may now name a `provider`.
+  - The values and the pages they came from are in `src/config.c` and
+    `README`.
+- **Microsoft preset (no version yet):**
+  - `provider = microsoft`, with `tenant`. Decide then whether it needs
+    `auth_uri_fields`; it may not set a field tam-ring sets itself.
 - **daily use:**
   - Fred uses `access` from `mbsync` or `msmtp` for one account; the lock
     wait ends before the mail tool's own wait, so a slow refresh cannot
@@ -61,8 +73,8 @@ Each row below is its own version, landed in the order shown.
   password and OAuth2 keys are refused; no password appears in `argv`,
   stderr or `printenv` output — under `make sanitize` with a throwaway
   gpg key.
-- each preset fills the expected fields and a reserved field in
-  `auth_uri_fields` is refused.
+- each preset fills the expected fields, in any line order, and refuses
+  what it does not allow.
 - Fred uses `access` from `mbsync` or `msmtp` for one account.
 
 ## Dependencies

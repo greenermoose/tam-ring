@@ -20,9 +20,9 @@ Planned sibling tools in the same remit (see ROADMAP.md and plans/):
   tam-ring-pinentry    GPG pinentry program (PH09)
   tam-ring-askpass     SSH_ASKPASS / SUDO_ASKPASS prompt (PH09)
 
-Status: 0.4.6. Accounts sign in with OAuth2 (authorize, access, renew)
-or with an app password (password, access). Neither has been used with a
-real account yet. Provider presets come next (ROADMAP.md).
+Status: 0.4.7. Accounts sign in with OAuth2 (authorize, access, renew)
+or with an app password (password, access). Gmail and Yahoo have presets.
+None of this has been used with a real account yet.
 "make install" writes the tam-ring-polkit user unit with ExecStart
 pointing at the BINDIR it installs to (0.3.3).
 
@@ -100,9 +100,66 @@ COMMANDS
   3 the account needs a new sign-in or a password.
 
 
+GMAIL AND YAHOO
+
+  Name the provider, and tam-ring fills in what the provider publishes.
+  You give only your own values. "tam-ring printenv" shows what was
+  filled in, marked "(from provider)". Checked on the providers' pages
+  on 2026-12-26.
+
+  Gmail, with OAuth2:
+
+    [account.gmail]
+    provider = google
+    client_id = your-client-id
+    client_secret_cmd = pass show oauth/gmail
+    login_hint = you@gmail.com
+
+  then sign in once in a browser, and mail tools can ask for a token:
+
+    tam-ring authorize gmail
+    tam-ring access gmail
+
+  The client is your own: make one of type "Desktop app" in the Google
+  Cloud console. While its publishing status is "Testing", Google ends
+  the sign-in after 7 days. The preset asks for full mail access, the
+  scope Google names for IMAP and SMTP; "scopes" replaces it. No
+  redirect_uri is needed.
+    https://developers.google.com/identity/protocols/oauth2/native-app
+    https://developers.google.com/identity/protocols/oauth2
+    https://developers.google.com/workspace/gmail/imap/xoauth2-protocol
+
+  Gmail, with an app password instead. The Google account needs 2-Step
+  Verification, and changing its password ends every app password:
+
+    [account.gmail]
+    provider = google
+    kind = password
+
+    tam-ring password gmail
+    https://support.google.com/accounts/answer/185833
+
+  Yahoo, with an app password. Yahoo lets only apps it has approved use
+  OAuth2 for mail, so the preset refuses kind = oauth2:
+
+    [account.yahoo]
+    provider = yahoo
+
+    tam-ring password yahoo
+
+  Make the password on Yahoo's Account Security page. Yahoo does not
+  offer app passwords on every account. Changing the account's password
+  does not end them; delete one to end it.
+    https://help.yahoo.com/kb/SLN15241.html
+    https://senders.yahooinc.com/developer/documentation/
+
+  A preset account may not set auth_uri or token_uri, so a mistake in
+  the file cannot send your secrets somewhere else.
+
+
 APP PASSWORDS
 
-  Yahoo, Fastmail, iCloud and others sign mail programs in with an app
+  Fastmail, iCloud and others also sign mail programs in with an app
   password, made in the provider's security settings. Give the account
   a kind and nothing else:
 

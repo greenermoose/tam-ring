@@ -52,6 +52,35 @@ static const struct account_field account_fields[] = {
 
 #define N_FIELDS (sizeof account_fields / sizeof account_fields[0])
 
+/* What each provider publishes, checked 2026-12-26.
+ *
+ * google: https://developers.google.com/identity/protocols/oauth2/native-app
+ *   (endpoints; desktop apps always get a refresh token, so no
+ *   access_type is sent) and
+ *   https://developers.google.com/workspace/gmail/imap/xoauth2-protocol
+ *   (the scope for IMAP and SMTP).
+ * yahoo: https://senders.yahooinc.com/developer/documentation/ offers the
+ *   mail scopes only to approved apps, so it has no OAuth2 values here;
+ *   https://help.yahoo.com/kb/SLN15241.html gives app passwords. */
+struct preset {
+	enum ring_provider provider;
+	const char *name;
+	enum ring_kind kind;      /* when the section gives none */
+	const char *auth_uri;     /* NULL: no OAuth2 for mail programs */
+	const char *token_uri;
+	const char *scopes;
+};
+
+static const struct preset presets[] = {
+	{ RING_PROVIDER_GOOGLE, "google", RING_KIND_OAUTH2,
+	  "https://accounts.google.com/o/oauth2/v2/auth",
+	  "https://oauth2.googleapis.com/token",
+	  "https://mail.google.com/" },
+	{ RING_PROVIDER_YAHOO, "yahoo", RING_KIND_PASSWORD, NULL, NULL, NULL },
+};
+
+#define N_PRESETS (sizeof presets / sizeof presets[0])
+
 struct parse_ctx {
 	struct ring_config *cfg;
 	char *err;
@@ -97,6 +126,20 @@ const char *ring_kind_name(enum ring_kind k)
 		return "password";
 	}
 	return NULL;
+}
+
+static const struct preset *find_preset(enum ring_provider p)
+{
+	for (size_t i = 0; i < N_PRESETS; i++)
+		if (presets[i].provider == p)
+			return &presets[i];
+	return NULL;
+}
+
+const char *ring_provider_name(enum ring_provider p)
+{
+	const struct preset *preset = find_preset(p);
+	return preset ? preset->name : NULL;
 }
 
 void ring_config_init(struct ring_config *cfg)
@@ -330,6 +373,17 @@ static int handle_account(struct parse_ctx *ctx, const char *section,
 			FAIL("'kind' in [%s] must be oauth2 or password", section);
 		return 0;
 	}
+	if (strcmp(name, "provider") == 0) {
+		if (a->provider != RING_PROVIDER_NONE)
+			FAIL("'provider' is given twice in [%s]", section);
+		for (size_t i = 0; i < N_PRESETS; i++)
+			if (strcmp(value, presets[i].name) == 0)
+				a->provider = presets[i].provider;
+		if (a->provider == RING_PROVIDER_NONE)
+			FAIL("'provider' in [%s] must be google or yahoo; for "
+			     "any other, leave it out", section);
+		return 0;
+	}
 	if (strcmp(name, "password") == 0)
 		FAIL("a password does not go in this file; take it out of [%s] "
 		     "and run tam-ring password %s", section, account);
@@ -414,9 +468,49 @@ static int handler(void *user, const char *section, const char *name,
 	FAIL("unknown section [%s]", section);
 }
 
+/* Fill in what the account's provider supplies. This runs after the
+ * parse, so the order of the lines does not matter. The endpoints cannot
+ * be replaced: a client_secret or token must only go to the provider the
+ * account names. */
+static int apply_provider(struct ring_account *a, char *err, size_t errlen)
+{
+	const struct preset *p = find_preset(a->provider);
+	if (!p)
+		return 0;
+	if (!a->kind_set)
+		a->kind = p->kind;
+	if (a->kind == RING_KIND_PASSWORD)
+		return 0;
+	if (!p->auth_uri) {
+		set_err(err, errlen, "[account.%s]: %s lets only apps it has "
+		        "approved use oauth2 for mail; take out 'kind' and use "
+		        "an app password", a->name, p->name);
+		return -1;
+	}
+	if (a->auth_uri || a->token_uri) {
+		set_err(err, errlen, "[account.%s]: provider %s already sets "
+		        "'%s'; take one of them out", a->name, p->name,
+		        a->auth_uri ? "auth_uri" : "token_uri");
+		return -1;
+	}
+	a->auth_uri = strdup(p->auth_uri);
+	a->token_uri = strdup(p->token_uri);
+	if (!a->scopes) {
+		a->scopes = strdup(p->scopes);
+		a->scopes_preset = true;
+	}
+	if (!a->auth_uri || !a->token_uri || !a->scopes) {
+		set_err(err, errlen, "out of memory");
+		return -1;
+	}
+	return 0;
+}
+
 /* The checks that need the whole account. */
 static int check_account(struct ring_account *a, char *err, size_t errlen)
 {
+	if (apply_provider(a, err, errlen) < 0)
+		return -1;
 	if (a->kind == RING_KIND_PASSWORD) {
 		const char *extra = a->refresh_before_expiry >= 0
 		                        ? "refresh_before_expiry" : NULL;

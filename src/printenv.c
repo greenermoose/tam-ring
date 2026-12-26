@@ -11,6 +11,16 @@ static void kv(FILE *out, const char *key, const char *value)
 		fprintf(out, "%s = %s\n", key, value);
 }
 
+#define FROM_PROVIDER " (from provider)"
+
+static void kv_from(FILE *out, const char *key, const char *value,
+                    bool preset)
+{
+	if (value)
+		fprintf(out, "%s = %s%s\n", key, value,
+		        preset ? FROM_PROVIDER : "");
+}
+
 void ring_printenv(FILE *out, const struct ring_env *env,
                    const struct ring_config *cfg)
 {
@@ -36,16 +46,18 @@ void ring_printenv(FILE *out, const struct ring_env *env,
 	for (size_t i = 0; i < cfg->n_accounts; i++) {
 		const struct ring_account *a = &cfg->accounts[i];
 		fprintf(out, "\n[account.%s]\n", a->name);
+		bool preset = a->provider != RING_PROVIDER_NONE;
+		kv(out, "provider", ring_provider_name(a->provider));
 		fprintf(out, "kind = %s%s\n", ring_kind_name(a->kind),
-		        a->kind_set ? "" : " (default)");
-		kv(out, "auth_uri", a->auth_uri);
-		kv(out, "token_uri", a->token_uri);
+		        a->kind_set ? "" : preset ? FROM_PROVIDER : " (default)");
+		kv_from(out, "auth_uri", a->auth_uri, preset);
+		kv_from(out, "token_uri", a->token_uri, preset);
 		kv(out, "client_id", a->client_id);
 		kv(out, "client_id_cmd", a->client_id_cmd);
 		if (a->client_secret)
 			kv(out, "client_secret", "(set, hidden)");
 		kv(out, "client_secret_cmd", a->client_secret_cmd);
-		kv(out, "scopes", a->scopes);
+		kv_from(out, "scopes", a->scopes, a->scopes_preset);
 		kv(out, "redirect_uri", a->redirect_uri);
 		kv(out, "login_hint", a->login_hint);
 		if (a->kind == RING_KIND_OAUTH2)

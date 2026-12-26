@@ -1,0 +1,39 @@
+W24 GMAIL AND YAHOO PRESETS (0.4.7)
+
+Date: 2026-12-26
+AI harness: Claude Code 2.1.358
+AI model: claude-opus-5-6
+Commits: this commit.
+Transcript: Retained privately by the author.
+
+GUIDANCE
+
+  Fred: "Plan: Do the next open work slice of tamlinux 0.9. Coordinate
+  with the other agents." The slice was NB11; Fred approved a written plan
+  first.
+
+DONE
+
+  - provider = google fills in Google's published endpoints and the mail
+    scope. OAuth2 by default; kind = password for a Google app password.
+  - provider = yahoo makes an app password account. kind = oauth2 is
+    refused, because Yahoo offers its mail scopes only to approved apps.
+  - A preset account may not set auth_uri or token_uri. It may set its
+    own scopes.
+  - printenv shows the provider and marks what it filled in.
+  - Each value was compared with the provider's own page. README and
+    src/config.c name the pages.
+  - auth_uri_fields, planned in P04, was left out: Google says desktop
+    apps always get a refresh token, so access_type is not needed.
+  - make test and make sanitize pass on Arch. On Alpine 3.23 (musl) the
+    config, authorize, access, record, store and password tests pass.
+
+FAILED
+
+  - Nothing in the code. cli.sh was not run on Alpine, because the image
+    has no curl and it needs a real one.
+
+HANDOFF
+
+  - Not installed and not tried with a real account.
+  - A Microsoft preset is still planned and has no version.

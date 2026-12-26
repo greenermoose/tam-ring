@@ -99,6 +99,135 @@ static void test_kind(void)
 	ring_config_free(&cfg);
 }
 
+/* printenv's text for cfg; the caller frees it. */
+static char *printed(const struct ring_config *cfg)
+{
+	char *text = NULL;
+	size_t len = 0;
+	FILE *out = open_memstream(&text, &len);
+	if (!out)
+		return NULL;
+	struct ring_env env = { "9.9.9", "/c/tam-ring.ini", true, NULL };
+	ring_printenv(out, &env, cfg);
+	fclose(out);
+	return text;
+}
+
+static bool same(const char *a, const char *b)
+{
+	return a && b && strcmp(a, b) == 0;
+}
+
+/* The values Google publishes, written out again here on purpose: a
+ * mistake in the table must not also change the test. */
+#define G_AUTH  "https://accounts.google.com/o/oauth2/v2/auth"
+#define G_TOKEN "https://oauth2.googleapis.com/token"
+#define G_SCOPE "https://mail.google.com/"
+
+static void test_google(void)
+{
+	struct ring_config cfg;
+	char err[256];
+
+	/* The provider may come first or last. */
+	static const char *const orders[] = {
+		"[account.g]\nprovider = google\nclient_id = id\n"
+		"client_secret = HUSH\nlogin_hint = me@example.com\n",
+		"[account.g]\nclient_id = id\nclient_secret = HUSH\n"
+		"login_hint = me@example.com\nprovider = google\n",
+	};
+	for (size_t i = 0; i < sizeof orders / sizeof orders[0]; i++) {
+		CHECK(parse(orders[i], &cfg, err, sizeof err) == 0);
+		CHECK(cfg.n_accounts == 1);
+		if (cfg.n_accounts == 1) {
+			struct ring_account *a = &cfg.accounts[0];
+			CHECK(a->provider == RING_PROVIDER_GOOGLE);
+			CHECK(a->kind == RING_KIND_OAUTH2);
+			CHECK(same(a->auth_uri, G_AUTH));
+			CHECK(same(a->token_uri, G_TOKEN));
+			CHECK(same(a->scopes, G_SCOPE));
+			CHECK(same(a->client_id, "id"));
+			CHECK(same(a->login_hint, "me@example.com"));
+			CHECK(!a->redirect_uri);
+		}
+		char *text = printed(&cfg);
+		CHECK(text != NULL);
+		if (text) {
+			CHECK(strstr(text, "provider = google\n"));
+			CHECK(strstr(text, "kind = oauth2 (from provider)\n"));
+			CHECK(strstr(text, "auth_uri = " G_AUTH
+			                   " (from provider)\n"));
+			CHECK(strstr(text, "token_uri = " G_TOKEN
+			                   " (from provider)\n"));
+			CHECK(strstr(text, "scopes = " G_SCOPE
+			                   " (from provider)\n"));
+			CHECK(strstr(text, "HUSH") == NULL);
+			free(text);
+		}
+		ring_config_free(&cfg);
+	}
+
+	/* Your own scopes replace the preset's. */
+	CHECK(parse("[account.g]\nscopes = one two\nprovider = google\n"
+	            "client_id = id\nkind = oauth2\n", &cfg, err,
+	            sizeof err) == 0);
+	CHECK(cfg.n_accounts == 1 && same(cfg.accounts[0].scopes, "one two"));
+	char *text = printed(&cfg);
+	CHECK(text && strstr(text, "scopes = one two\n"));
+	CHECK(text && strstr(text, "kind = oauth2\n"));
+	free(text);
+	ring_config_free(&cfg);
+
+	/* A Google app password takes no OAuth2 values. */
+	CHECK(parse("[account.g]\nprovider = google\nkind = password\n", &cfg,
+	            err, sizeof err) == 0);
+	CHECK(cfg.n_accounts == 1 &&
+	      cfg.accounts[0].kind == RING_KIND_PASSWORD &&
+	      !cfg.accounts[0].auth_uri && !cfg.accounts[0].token_uri &&
+	      !cfg.accounts[0].scopes);
+	ring_config_free(&cfg);
+}
+
+static void test_yahoo(void)
+{
+	struct ring_config cfg;
+	char err[256];
+	static const char *const same_account[] = {
+		"[account.y]\nprovider = yahoo\n",
+		"[account.y]\nprovider = yahoo\nkind = password\n",
+		"[account.y]\nkind = password\nprovider = yahoo\n",
+	};
+	for (size_t i = 0; i < sizeof same_account / sizeof same_account[0];
+	     i++) {
+		CHECK(parse(same_account[i], &cfg, err, sizeof err) == 0);
+		CHECK(cfg.n_accounts == 1 &&
+		      cfg.accounts[0].provider == RING_PROVIDER_YAHOO &&
+		      cfg.accounts[0].kind == RING_KIND_PASSWORD &&
+		      !cfg.accounts[0].auth_uri && !cfg.accounts[0].scopes);
+		char *text = printed(&cfg);
+		CHECK(text && strstr(text, "provider = yahoo\n"));
+		CHECK(text && strstr(text, i == 0
+		      ? "kind = password (from provider)\n"
+		      : "kind = password\n"));
+		free(text);
+		ring_config_free(&cfg);
+	}
+
+	/* An account that names no provider is as it was. */
+	CHECK(parse("[account.y]\nprovider = yahoo\n[account.o]\n"
+	            "auth_uri = https://e.com/a\ntoken_uri = https://e.com/t\n"
+	            "client_id = x\n", &cfg, err, sizeof err) == 0);
+	CHECK(cfg.n_accounts == 2 &&
+	      cfg.accounts[1].provider == RING_PROVIDER_NONE &&
+	      cfg.accounts[1].kind == RING_KIND_OAUTH2 &&
+	      !cfg.accounts[1].scopes);
+	char *text = printed(&cfg);
+	CHECK(text && strstr(text, "kind = oauth2 (default)\n"));
+	CHECK(text && strstr(text, "auth_uri = https://e.com/a\n"));
+	free(text);
+	ring_config_free(&cfg);
+}
+
 static void test_good(void)
 {
 	struct ring_config cfg;
@@ -220,6 +349,28 @@ static void test_refusals(void)
 	refused(ACCT "client_id = x\nclient_id_cmd = y\n", "exactly one");
 	refused(ACCT "client_id = x\nclient_secret = XSECRETX\n"
 	        "client_secret_cmd = pass x\n", "sets both client_secret");
+
+#define GOOG "[account.a]\nprovider = google\n"
+#define YAHOO "[account.a]\nprovider = yahoo\n"
+	refused("[account.a]\nprovider = gmail\n", "must be google or yahoo");
+	refused("[account.a]\nprovider =\n", "must be google or yahoo");
+	refused(GOOG "provider = yahoo\n", "'provider' is given twice");
+	refused(GOOG, "exactly one of client_id");
+	refused(GOOG "client_id = x\nauth_uri = https://x/a\n",
+	        "already sets 'auth_uri'");
+	refused("[account.a]\ntoken_uri = https://x/t\nclient_id = x\n"
+	        "client_secret = XSECRETX\nprovider = google\n",
+	        "already sets 'token_uri'");
+	refused(GOOG "kind = password\nclient_id = x\n", "'client_id'");
+	refused(GOOG "kind = password\nscopes = x\n", "'scopes'");
+	refused(YAHOO "kind = oauth2\nclient_id = x\n", "use an app password");
+	refused(YAHOO "kind = oauth2\n" "auth_uri = https://x/a\n"
+	        "token_uri = https://x/t\nclient_id = x\n",
+	        "use an app password");
+	refused(YAHOO "client_id = x\n", "'client_id'");
+	refused(YAHOO "client_secret = XSECRETX\n", "'client_secret'");
+	refused(YAHOO "login_hint = x\n", "'login_hint'");
+	refused(YAHOO "refresh_before_expiry = 5\n", "refresh_before_expiry");
 }
 
 static void test_durations(void)
@@ -241,6 +392,8 @@ int main(void)
 {
 	test_good();
 	test_kind();
+	test_google();
+	test_yahoo();
 	test_defaults();
 	test_refusals();
 	test_durations();

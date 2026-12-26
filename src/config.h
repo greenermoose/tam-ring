@@ -27,13 +27,23 @@ enum ring_kind {
 	RING_KIND_PASSWORD
 };
 
+/* A provider whose published settings tam-ring knows (plans/P04). */
+enum ring_provider {
+	RING_PROVIDER_NONE = 0,
+	RING_PROVIDER_GOOGLE,
+	RING_PROVIDER_YAHOO
+};
+
 /* One [account.<name>] section. Strings are NULL when not set. A
- * password account sets nothing but its kind: the password itself is in
- * the store, never in the config. */
+ * password account sets nothing but its kind and provider: the password
+ * itself is in the store, never in the config. After a parse, the values
+ * a provider supplies are filled in. */
 struct ring_account {
 	char *name;
+	enum ring_provider provider;
 	enum ring_kind kind;
 	bool kind_set;            /* given in the section */
+	bool scopes_preset;       /* scopes came from the provider */
 	char *auth_uri;
 	char *token_uri;
 	char *client_id;
@@ -84,6 +94,9 @@ int ring_parse_duration(const char *s, long *out);
 
 const char *ring_backend_name(enum ring_backend b);
 const char *ring_kind_name(enum ring_kind k);
+
+/* "google" or "yahoo"; NULL for RING_PROVIDER_NONE. */
+const char *ring_provider_name(enum ring_provider p);
 
 /* The lead time that applies to an account. */
 long ring_account_refresh(const struct ring_config *cfg,
