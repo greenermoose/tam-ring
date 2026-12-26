@@ -8,6 +8,7 @@
 #include "authorize.h"
 #include "access.h"
 #include "config.h"
+#include "password.h"
 #include "printenv.h"
 
 #include <stdbool.h>
@@ -15,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <tam.h>
+#include <unistd.h>
 /* Built and tested against libtam 0.20.7 (libtam work/W36). */
 #if TAM_VERSION_MAJOR == 0 && (TAM_VERSION_MINOR < 20 || \
     (TAM_VERSION_MINOR == 20 && TAM_VERSION_PATCH < 7))
@@ -31,12 +33,17 @@ static void usage(FILE *fp)
 		"usage: tam-ring [-c FILE] <command>\n"
 		"\n"
 		"Commands:\n"
-		"  access <account>      print an access token, refreshing if near expiry\n"
+		"  access <account>  print an access token, refreshing if near "
+		"expiry,\n"
+		"                    or the stored app password\n"
 		"  authorize <account> [--nohint]\n"
 		"                    print a sign-in URL and wait for the "
 		"callback\n"
+		"  password <account>\n"
+		"                    store an app password: asks twice, or reads\n"
+		"                    one line when stdin is not a terminal\n"
 		"  printenv          print paths and settings, secrets hidden\n"
-		"  renew <account>       refresh an account now\n"
+		"  renew <account>   refresh an OAuth2 account now\n"
 		"\n"
 		"Options:\n"
 		"  -c, --config FILE use FILE instead of\n"
@@ -45,8 +52,9 @@ static void usage(FILE *fp)
 		"  --version         print the version\n"
 		"  -h, --help        print this help\n"
 		"\n"
-		"show and the code exchange come in later versions;\n"
-		"see ROADMAP.md.\n");
+		"Exit status: 0 done, 1 an error, 2 a usage error, 3 the "
+		"account needs\n"
+		"a new sign-in or a password.\n");
 }
 
 static int cmd_printenv(const char *config_path)
@@ -84,43 +92,38 @@ static int cmd_printenv(const char *config_path)
 	return rc;
 }
 
-static int cmd_authorize(const char *config_path, const char *account,
-                         bool no_hint)
+enum account_command {
+	CMD_ACCESS,
+	CMD_AUTHORIZE,
+	CMD_PASSWORD,
+	CMD_RENEW
+};
+
+static int run_command(enum account_command command,
+                       const struct ring_config *cfg,
+                       const struct ring_account *a, bool no_hint)
 {
-	char *default_path = NULL;
-	if (!config_path) {
-		default_path = tam_xdg_path(TAM_XDG_CONFIG, "tam-ring",
-		                            "tam-ring.ini", false);
-		config_path = default_path;
+	switch (command) {
+	case CMD_ACCESS:
+		return ring_access(cfg, a, false, stdout, stderr);
+	case CMD_RENEW:
+		return ring_access(cfg, a, true, stdout, stderr);
+	case CMD_PASSWORD:
+		return ring_password(cfg, a, STDIN_FILENO, stderr);
+	case CMD_AUTHORIZE:
+		break;
 	}
-	struct ring_config cfg;
-	ring_config_init(&cfg);
-	bool found = false;
-	char err[512];
-	int rc = 0;
-	if (!config_path) {
-		fprintf(stderr, "tam-ring: cannot find the config path\n");
-		rc = 1;
-	} else if (ring_config_load(config_path, true, &cfg, &found, err,
-	                            sizeof err) < 0) {
-		fprintf(stderr, "tam-ring: %s\n", err);
-		rc = 1;
-	} else {
-		const struct ring_account *a = ring_find_account(&cfg, account);
-		if (!a) {
-			fprintf(stderr, "tam-ring: no account '%s'\n", account);
-			rc = 1;
-		} else {
-			rc = ring_authorize(&cfg, a, no_hint, stdout, stderr);
-		}
+	if (a->kind == RING_KIND_PASSWORD) {
+		fprintf(stderr, "tam-ring: account '%s' uses a password; run "
+		        "tam-ring password %s\n", a->name, a->name);
+		return RING_EXIT_USAGE;
 	}
-	ring_config_free(&cfg);
-	free(default_path);
-	return rc;
+	return ring_authorize(cfg, a, no_hint, stdout, stderr);
 }
 
-static int cmd_access(const char *config_path, const char *account,
-                      bool renew)
+/* Load the config, find the account and run the command for it. */
+static int cmd_account(enum account_command command, const char *config_path,
+                       const char *account, bool no_hint)
 {
 	char *default_path = NULL;
 	if (!config_path) {
@@ -135,19 +138,15 @@ static int cmd_access(const char *config_path, const char *account,
 	int rc = RING_EXIT_TRANSIENT;
 	if (!config_path) {
 		fprintf(stderr, "tam-ring: cannot find the config path\n");
-		rc = RING_EXIT_TRANSIENT;
 	} else if (ring_config_load(config_path, true, &cfg, &found, err,
 	                            sizeof err) < 0) {
 		fprintf(stderr, "tam-ring: %s\n", err);
-		rc = RING_EXIT_TRANSIENT;
 	} else {
 		const struct ring_account *a = ring_find_account(&cfg, account);
-		if (!a) {
+		if (!a)
 			fprintf(stderr, "tam-ring: no account '%s'\n", account);
-			rc = RING_EXIT_TRANSIENT;
-		} else {
-			rc = ring_access(&cfg, a, renew, stdout, stderr);
-		}
+		else
+			rc = run_command(command, &cfg, a, no_hint);
 	}
 	ring_config_free(&cfg);
 	free(default_path);
@@ -226,21 +225,26 @@ int main(int argc, char **argv)
 			usage(stderr);
 			return 2;
 		}
-		return cmd_authorize(config_path, account, no_hint);
+		return cmd_account(CMD_AUTHORIZE, config_path, account,
+		                   no_hint);
 	}
-	if (strcmp(command, "access") == 0 ||
-	    strcmp(command, "renew") == 0) {
+	bool password = strcmp(command, "password") == 0;
+	bool renew = strcmp(command, "renew") == 0;
+	if (password || renew || strcmp(command, "access") == 0) {
 		if (i < argc) {
 			const char *account = argv[i++];
 			if (i < argc) {
-				fprintf(stderr, "tam-ring: %s takes one account\n",
-				        command);
+				/* Never repeat it: it may be a password. */
+				fprintf(stderr, "tam-ring: %s takes one account%s\n",
+				        command, password ? ", and asks for the "
+				        "password itself" : "");
 				return 2;
 			}
 			if (!account || !*account)
 				return 2;
-			return cmd_access(config_path, account,
-			                  strcmp(command, "renew") == 0);
+			return cmd_account(password ? CMD_PASSWORD :
+			                   renew ? CMD_RENEW : CMD_ACCESS,
+			                   config_path, account, false);
 		}
 		fprintf(stderr, "tam-ring: %s needs an account\n", command);
 		usage(stderr);

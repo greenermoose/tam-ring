@@ -124,10 +124,39 @@ static void test_merge(void)
 	CHECK(strstr(err, "refused") != NULL);
 }
 
+static void test_password(void)
+{
+	struct ring_token t = { .password = "ab cd=ef ", .obtained_at = 7 };
+	char *text = NULL;
+	size_t len = 0;
+	char err[160] = "";
+	CHECK(ring_token_format(&t, &text, &len, err, sizeof err) == 0);
+	struct ring_token back;
+	CHECK(ring_token_parse(text, len, &back, err, sizeof err) == 0);
+	CHECK(back.password && strcmp(back.password, "ab cd=ef ") == 0);
+	CHECK(!back.access_token && back.obtained_at == 7);
+	ring_token_free(&back);
+	free(text);
+
+	/* Never both kinds, and never a password that cannot be stored. */
+	t.access_token = "a";
+	CHECK(ring_token_format(&t, &text, &len, err, sizeof err) < 0);
+	t.access_token = NULL;
+	t.password = "";
+	CHECK(ring_token_format(&t, &text, &len, err, sizeof err) < 0);
+	t.password = "a\nb";
+	CHECK(ring_token_format(&t, &text, &len, err, sizeof err) < 0);
+	refused("tam-ring-state=1\npassword=p\naccess_token=a\n" TAIL,
+	        "incomplete");
+	refused("tam-ring-state=1\npassword=\nexpires_at=0\nobtained_at=1\n",
+	        "incomplete");
+}
+
 int main(void)
 {
 	test_round_trip();
 	test_refusals();
 	test_merge();
+	test_password();
 	return finish("test_record");
 }

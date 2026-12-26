@@ -61,14 +61,14 @@ endif
 
 CFLAGS ?= -O2 -g
 override CFLAGS += -std=c17 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wvla \
-	-D_DEFAULT_SOURCE -DTAM_RING_VERSION='"$(VERSION)"' \
+	-D_DEFAULT_SOURCE -D_POSIX_C_SOURCE=200809L -DTAM_RING_VERSION='"$(VERSION)"' \
 	-Isrc $(LIBTAM_CFLAGS) -ffile-prefix-map=$(CURDIR)=. -MMD -MP
 
 POLKIT_CFLAGS = $(ATOM_CFLAGS) $(LIBTAM_DBUS_CFLAGS)
 POLKIT_LIBS = $(ATOM_LIBS) $(LIBTAM_KEYMAP_LIBS) $(LIBTAM_DBUS_LIBS) $(LIBTAM_LIBS) -lm
 
 CORE_SRCS = src/access.c src/authorize.c src/config.c src/crypt.c src/http.c src/json.c \
-	src/listen.c src/pkce.c src/printenv.c src/record.c src/secret.c \
+	src/listen.c src/password.c src/pkce.c src/printenv.c src/record.c src/secret.c \
 	src/store.c
 CORE_OBJS = $(patsubst src/%.c,$(B)/%.o,$(CORE_SRCS))
 MAIN_OBJ = $(B)/main.o
@@ -82,6 +82,8 @@ TEST_NAMES = test_access test_config test_json test_record test_store test_http 
 TEST_BINS = $(addprefix $(B)/tests/,$(TEST_NAMES))
 # Runs on a private bus, with this directory in place of logind's.
 SESSION_TEST = $(B)/tests/test_polkit_session
+# Run by tests/password.sh, on a pseudo-terminal.
+TTY_TEST = $(B)/tests/test_password_tty
 SESSION_USERS_DIR = $(abspath $(B))/tests/logind-users
 
 .PHONY: all _all check _check test _test sanitize _sanitize install _install uninstall _uninstall clean _clean
@@ -124,10 +126,11 @@ check:
 	+@$(RUN_SESSION) "tam-ring: check" $(MAKE) --no-print-directory _check
 
 _check:
-	@$(RUN_STAGE) "Build tam-ring, polkit agent, and tests" $(MAKE) $(PAR) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS) $(SESSION_TEST)
+	@$(RUN_STAGE) "Build tam-ring, polkit agent, and tests" $(MAKE) $(PAR) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS) $(SESSION_TEST) $(TTY_TEST)
 	@$(RUN_EACH) "Unit tests" $(TEST_BINS)
 	@$(RUN_STAGE) "Polkit session test" sh tests/polkit_session.sh "$(SESSION_TEST)" "$(SESSION_USERS_DIR)"
 	@$(RUN_STAGE) "CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" sh tests/cli.sh "$(B)/tam-ring" "$(VERSION)"
+	@$(RUN_STAGE) "App password tests" sh tests/password.sh "$(B)/tam-ring" "$(TTY_TEST)"
 	@$(RUN_STAGE) "Polkit CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" TAM_PANE="$(TAM_PANE)" sh tests/polkit_cli.sh "$(B)/tam-ring-polkit" "$(VERSION)"
 ifneq ($(TAM_RING_SANITIZE),1)
 	@$(RUN_STAGE) "readelf regression" sh tests/readelf_regression.sh "$(B)/tam-ring" "$(B)/tam-ring-polkit" "$(VERSION)"

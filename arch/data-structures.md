@@ -1,11 +1,13 @@
 # Data structures
 
-As built in 0.3.2. The headers in `src/` are the source of truth.
+As built in 0.4.6. The headers in `src/` are the source of truth.
 
 ## The modules
 
     src/main.c       argument parsing, the startup guard, printenv
     src/authorize.c  the authorization URL and the authorize command
+    src/access.c     access and renew: printing a credential
+    src/password.c   asking for an app password and storing it
     src/config.c     reading and checking tam-ring.ini
     src/printenv.c   printing a config with secrets hidden
     src/secret.c     ring_wipe and ring_secret_free
@@ -17,10 +19,8 @@ As built in 0.3.2. The headers in `src/` are the source of truth.
     src/pkce.c       PKCE verifier and challenge, and the state
     src/listen.c     the one-shot callback listener
 
-The store, curl and the reader wait for the token exchange: `access`
-and `renew` (P04) and the second half of `authorize` (P03) will use them.
-0.3.0 added PKCE and the state value, 0.3.1 added the callback listener,
-and 0.3.2 added the authorization URL and the first `authorize` command.
+`authorize`, `access` and `renew` use the store, curl and the reader.
+`password`, and `access` on a password account, use only the store.
 
 ## struct ring_config
 
@@ -43,6 +43,8 @@ One `[account.<name>]` section. Every string is NULL when not set.
 
     name                    letters, digits, @ . _ + -; up to 64; not
                             starting with "." (it names state files)
+    kind                    oauth2 (the default) or password
+    kind_set                whether the section gave it
     auth_uri, token_uri     https:// with a host and no #fragment
     client_id               or client_id_cmd: exactly one
     client_secret           or client_secret_cmd: at most one; secret
@@ -51,6 +53,9 @@ One `[account.<name>]` section. Every string is NULL when not set.
                             an optional port and path
     login_hint              no spaces
     refresh_before_expiry   seconds, or -1 to use [general]
+
+A password account has a kind and nothing else: any key below it in this
+list is an error, and so is a `password` key in any account.
 
 `ring_account_refresh` gives the lead time that applies.
 
@@ -82,8 +87,9 @@ wiped before it is freed.
 
 ## struct ring_token and the state file
 
-One account's tokens (`src/record.h`):
+One account's tokens or app password (`src/record.h`):
 
+    password                       secret; set only for a password account
     access_token, refresh_token    secrets
     token_type                     always "Bearer"
     scope                          what the provider granted
@@ -97,8 +103,22 @@ other than Bearer.
 
 Before encryption the record is plain text, one `name=value` per line,
 first `tam-ring-state=1`. Parsing refuses an unknown or repeated name,
-a missing `access_token`, `expires_at` or `obtained_at`, and an unended
-line.
+a missing `expires_at` or `obtained_at`, and an unended line. A record
+holds an `access_token` or a `password`, never both; a password record has
+no other text and `expires_at=0`. A tam-ring before 0.4.6 refuses a
+password record as having an unknown name.
+
+`ring_password_check` says what a password may be: 1 to 1024 bytes, no
+control characters. The store and both ways of reading one use it.
+
+## Reading a password
+
+`src/password.c` reads into buffers of a fixed size and wipes them. On a
+terminal it opens `/dev/tty`, turns echo off and checks that it is off
+before asking. It also turns off Ctrl+Z, which would throw away what was
+typed and could leave the shell without echo. libtam restores the terminal
+if a signal ends the program. While a password is in memory the process
+cannot be dumped to a core file.
 
 ## The store
 

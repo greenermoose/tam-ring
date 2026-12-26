@@ -30,6 +30,7 @@ static int set_err(char *err, size_t errlen, const char *fmt, ...)
 
 void ring_token_free(struct ring_token *t)
 {
+	ring_secret_free(t->password);
 	ring_secret_free(t->access_token);
 	ring_secret_free(t->refresh_token);
 	free(t->token_type);
@@ -46,16 +47,43 @@ static bool line_safe(const char *s)
 	return true;
 }
 
+const char *ring_password_check(const char *s)
+{
+	if (!*s)
+		return "is empty";
+	if (strlen(s) > RING_PASSWORD_MAX)
+		return "is longer than 1024 bytes";
+	if (!line_safe(s))
+		return "contains a control character";
+	return NULL;
+}
+
+/* A record is one kind or the other: a password, or tokens. */
+static bool one_kind(const struct ring_token *t)
+{
+	if (t->password)
+		return !t->access_token && !t->refresh_token &&
+		       !t->token_type && !t->scope && t->expires_at == 0 &&
+		       !ring_password_check(t->password);
+	return t->access_token != NULL;
+}
+
+#define N_TEXT 5
+
 int ring_token_format(const struct ring_token *t, char **out, size_t *len,
                       char *err, size_t errlen)
 {
 	*out = NULL;
-	const char *names[] = { "access_token", "refresh_token", "token_type",
-	                        "scope" };
-	const char *values[] = { t->access_token, t->refresh_token,
-	                         t->token_type, t->scope };
+	if (!one_kind(t))
+		return set_err(err, errlen, "the record needs a token or a "
+		               "usable password, not both");
+	const char *names[N_TEXT] = { "password", "access_token",
+	                              "refresh_token", "token_type", "scope" };
+	const char *values[N_TEXT] = { t->password, t->access_token,
+	                               t->refresh_token, t->token_type,
+	                               t->scope };
 	size_t need = 128;
-	for (size_t i = 0; i < 4; i++) {
+	for (size_t i = 0; i < N_TEXT; i++) {
 		if (!values[i])
 			continue;
 		if (!line_safe(values[i]))
@@ -71,7 +99,7 @@ int ring_token_format(const struct ring_token *t, char **out, size_t *len,
 		return set_err(err, errlen, "out of memory");
 	size_t n = (size_t)snprintf(buf, need, "tam-ring-state=%d\n",
 	                            RING_RECORD_VERSION);
-	for (size_t i = 0; i < 4; i++)
+	for (size_t i = 0; i < N_TEXT; i++)
 		if (values[i])
 			n += (size_t)snprintf(buf + n, need - n, "%s=%s\n", names[i],
 			                      values[i]);
@@ -138,6 +166,8 @@ int ring_token_parse(const char *text, size_t len, struct ring_token *t,
 				rc = set_err(err, errlen, "not a version %d record",
 				             RING_RECORD_VERSION);
 			version = true;
+		} else if (strcmp(key, "password") == 0) {
+			slot = &t->password;
 		} else if (strcmp(key, "access_token") == 0) {
 			slot = &t->access_token;
 		} else if (strcmp(key, "refresh_token") == 0) {
@@ -172,7 +202,7 @@ int ring_token_parse(const char *text, size_t len, struct ring_token *t,
 			return -1;
 		p = nl + 1;
 	}
-	if (!version || !have_expires || !have_obtained || !t->access_token)
+	if (!version || !have_expires || !have_obtained || !one_kind(t))
 		return set_err(err, errlen, "the record is incomplete");
 	return 0;
 }

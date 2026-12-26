@@ -88,6 +88,17 @@ const char *ring_backend_name(enum ring_backend b)
 	return NULL;
 }
 
+const char *ring_kind_name(enum ring_kind k)
+{
+	switch (k) {
+	case RING_KIND_OAUTH2:
+		return "oauth2";
+	case RING_KIND_PASSWORD:
+		return "password";
+	}
+	return NULL;
+}
+
 void ring_config_init(struct ring_config *cfg)
 {
 	memset(cfg, 0, sizeof *cfg);
@@ -307,6 +318,21 @@ static int handle_account(struct parse_ctx *ctx, const char *section,
 		ctx->failed = true;
 		return 1;
 	}
+	if (strcmp(name, "kind") == 0) {
+		if (a->kind_set)
+			FAIL("'kind' is given twice in [%s]", section);
+		a->kind_set = true;
+		if (strcmp(value, "oauth2") == 0)
+			a->kind = RING_KIND_OAUTH2;
+		else if (strcmp(value, "password") == 0)
+			a->kind = RING_KIND_PASSWORD;
+		else
+			FAIL("'kind' in [%s] must be oauth2 or password", section);
+		return 0;
+	}
+	if (strcmp(name, "password") == 0)
+		FAIL("a password does not go in this file; take it out of [%s] "
+		     "and run tam-ring password %s", section, account);
 	if (strcmp(name, "refresh_before_expiry") == 0) {
 		if (a->refresh_before_expiry >= 0)
 			FAIL("'%s' is given twice in [%s]", name, section);
@@ -389,9 +415,20 @@ static int handler(void *user, const char *section, const char *name,
 }
 
 /* The checks that need the whole account. */
-static int check_account(const struct ring_account *a, char *err,
-                         size_t errlen)
+static int check_account(struct ring_account *a, char *err, size_t errlen)
 {
+	if (a->kind == RING_KIND_PASSWORD) {
+		const char *extra = a->refresh_before_expiry >= 0
+		                        ? "refresh_before_expiry" : NULL;
+		for (size_t i = 0; i < N_FIELDS && !extra; i++)
+			if (*field_slot(a, &account_fields[i]))
+				extra = account_fields[i].key;
+		if (!extra)
+			return 0;
+		set_err(err, errlen, "[account.%s] is a password account, so it "
+		        "cannot have '%s'", a->name, extra);
+		return -1;
+	}
 	if (!a->auth_uri || !a->token_uri) {
 		set_err(err, errlen, "[account.%s] needs auth_uri and token_uri",
 		        a->name);

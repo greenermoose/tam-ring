@@ -195,6 +195,11 @@ int main(void)
 	unlink(curl_path);
 	unlink(gpg_path);
 	rmdir(bin_dir);
+	char file[400];
+	snprintf(file, sizeof file, "%s/work.state", state_dir);
+	unlink(file);
+	snprintf(file, sizeof file, "%s/work.lock", state_dir);
+	unlink(file);
 	rmdir(state_dir);
 	char parent[300];
 	snprintf(parent, sizeof parent, "%s/tamlinux", tmpdir);

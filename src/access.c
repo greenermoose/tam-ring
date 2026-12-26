@@ -174,12 +174,66 @@ static bool transient_status(int status)
 	       status == 503 || status == 504;
 }
 
+/* Print a password account's stored password. Nothing is sent anywhere. */
+static int access_password(const struct ring_config *cfg,
+                           const struct ring_account *a, FILE *out,
+                           FILE *errs)
+{
+	char err[512] = "";
+	struct ring_token token;
+	memset(&token, 0, sizeof token);
+	struct ring_crypt crypt;
+	struct ring_store store;
+	bool found = false;
+	int rc = RING_EXIT_TRANSIENT;
+
+	char *state_dir = tam_xdg_path(TAM_XDG_STATE, "tam-ring", NULL, false);
+	if (!state_dir) {
+		report(errs, "cannot find state directory");
+		return RING_EXIT_TRANSIENT;
+	}
+	if (ring_crypt_from_config(cfg, &crypt, err, sizeof err) < 0 ||
+	    ring_store_open(&store, state_dir, &crypt, err, sizeof err) < 0) {
+		report(errs, "%s", err);
+		free(state_dir);
+		return RING_EXIT_TRANSIENT;
+	}
+	int lock_fd = ring_store_lock(&store, a->name, RING_LOCK_TIMEOUT_MS,
+	                              err, sizeof err);
+	if (lock_fd < 0 ||
+	    ring_store_read(&store, a->name, &token, &found,
+	                    err, sizeof err) < 0) {
+		report(errs, "%s", err);
+	} else if (!found || !token.password) {
+		report(errs, "no stored password for account '%s'; run tam-ring "
+		       "password %s", a->name, a->name);
+		rc = RING_EXIT_NEEDS_LOGIN;
+	} else if (fprintf(out, "%s\n", token.password) < 0 ||
+	           fflush(out) != 0) {
+		report(errs, "cannot print the password");
+	} else {
+		rc = 0;
+	}
+	ring_store_unlock(lock_fd);
+	ring_store_close(&store);
+	ring_token_free(&token);
+	free(state_dir);
+	return rc;
+}
+
 int ring_access(const struct ring_config *cfg,
                 const struct ring_account *a, bool renew,
                 FILE *out, FILE *errs)
 {
 	if (!cfg || !a || !out || !errs)
 		return RING_EXIT_TRANSIENT;
+	if (a->kind == RING_KIND_PASSWORD) {
+		if (!renew)
+			return access_password(cfg, a, out, errs);
+		report(errs, "account '%s' uses a password; there is nothing to "
+		       "renew", a->name);
+		return RING_EXIT_USAGE;
+	}
 
 	char err[512] = "";
 	struct ring_token token;
@@ -262,7 +316,8 @@ int ring_access(const struct ring_config *cfg,
 		report(errs, "%s", err);
 		goto done;
 	}
-	if (!found) {
+	/* An account changed from password to oauth2 still has its password. */
+	if (!found || !token.access_token) {
 		report(errs, "no stored token for account '%s'; run tam-ring authorize",
 		       a->name);
 		rc = RING_EXIT_NEEDS_LOGIN;

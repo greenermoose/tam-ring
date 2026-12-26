@@ -11,6 +11,13 @@
  *     scope=...
  *     expires_at=1764355200
  *     obtained_at=1764351600
+ *
+ * A password account's record holds its app password and no token:
+ *
+ *     tam-ring-state=1
+ *     password=...
+ *     expires_at=0
+ *     obtained_at=1764351600
  */
 #ifndef TAM_RING_RECORD_H
 #define TAM_RING_RECORD_H
@@ -23,9 +30,13 @@
 #define RING_RECORD_VERSION 1
 #define RING_RECORD_MAX (64 * 1024)
 
-/* Strings are NULL when absent. Free with ring_token_free, which wipes
- * the tokens. */
+/* The longest app password the store takes, in bytes. */
+#define RING_PASSWORD_MAX 1024
+
+/* Strings are NULL when absent. Either access_token or password is set,
+ * never both. Free with ring_token_free, which wipes the secrets. */
 struct ring_token {
+	char *password;
 	char *access_token;
 	char *refresh_token;
 	char *token_type;
@@ -33,6 +44,10 @@ struct ring_token {
 	long long expires_at;    /* Unix time; 0: the provider gave no expiry */
 	long long obtained_at;   /* Unix time of the response */
 };
+
+/* NULL when s may be stored as an app password, else why not: "is empty",
+ * "is longer than ..." or "contains a control character". */
+const char *ring_password_check(const char *s);
 
 void ring_token_free(struct ring_token *t);
 

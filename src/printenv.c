@@ -36,6 +36,8 @@ void ring_printenv(FILE *out, const struct ring_env *env,
 	for (size_t i = 0; i < cfg->n_accounts; i++) {
 		const struct ring_account *a = &cfg->accounts[i];
 		fprintf(out, "\n[account.%s]\n", a->name);
+		fprintf(out, "kind = %s%s\n", ring_kind_name(a->kind),
+		        a->kind_set ? "" : " (default)");
 		kv(out, "auth_uri", a->auth_uri);
 		kv(out, "token_uri", a->token_uri);
 		kv(out, "client_id", a->client_id);
@@ -46,9 +48,11 @@ void ring_printenv(FILE *out, const struct ring_env *env,
 		kv(out, "scopes", a->scopes);
 		kv(out, "redirect_uri", a->redirect_uri);
 		kv(out, "login_hint", a->login_hint);
-		fprintf(out, "refresh_before_expiry = %lds%s\n",
-		        ring_account_refresh(cfg, a),
-		        a->refresh_before_expiry >= 0 ? "" : " (from [general])");
+		if (a->kind == RING_KIND_OAUTH2)
+			fprintf(out, "refresh_before_expiry = %lds%s\n",
+			        ring_account_refresh(cfg, a),
+			        a->refresh_before_expiry >= 0
+			            ? "" : " (from [general])");
 		fprintf(out, "state = %s\n",
 		        env->state_dir && ring_store_has(env->state_dir, a->name)
 		            ? "stored" : "none yet");

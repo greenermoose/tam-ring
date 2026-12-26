@@ -3,9 +3,14 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-26, with W22
+Updated: 2026-12-26, with W23
 
 STATE
+
+  0.4.6 on dev (W23): app password accounts. An account with
+  kind = password takes no other key; tam-ring password stores the
+  password gpg-encrypted and tam-ring access prints it. Tested with
+  made-up passwords only. Not installed on bosgame.
 
   0.4.5 on dev (W22): tam-ring-polkit registers again when the user's
   main login session changes (bugs/B4). Installed in ~/.local/bin on
@@ -63,17 +68,16 @@ STATE
 
   Decided 2026-11-28: gpg is the default backend and age is refused
   (P02); the browser login (PH03) comes before the device login (PH05).
-  Decided 2026-11-29: tam-ring stores app passwords too (W5): a
-  kind = password account, set with tam-ring password and printed by
-  tam-ring access (plans/P04-access-and-renewal.md). It comes
-  after PH03's browser login, in roadmap order.
 
 
 NEXT
 
   1. Fred tries 0.4.0 access and renew against an authorized account.
-  2. Password accounts, provider presets and daily use remain planned.
-     Allocate versions when implementing. See P04.
+  2. Provider presets for Gmail and Yahoo (Tamlinux slice NB11), then
+     daily use. Allocate versions when implementing. See P04.
+  3. The security review (Tamlinux slice NB15) should weigh B1 and B2:
+     libtam can leave copies of a secret in freed memory, and that now
+     includes app passwords.
 
 
 WAITING FOR FRED
@@ -112,7 +116,10 @@ WATCH OUT
   - make test must not read playpen/ or the user's gpg keys.
   - Only libc may be linked dynamically; tests/cli.sh checks it.
   - An app password is a secret like a token: never on argv, in the
-    environment, in error messages or in printenv output.
+    environment, in error messages or in printenv output. tests/password.sh
+    searches every file it writes for one.
+  - Including tam_tty.h needs _POSIX_C_SOURCE on musl; the Makefile sets
+    it. A glibc build does not show the mistake.
   - The polkit unit is systemd/tam-ring-polkit.service.in; never name
     a fixed program path in it. Grow (tam-bud 0.79.4) moves the
     installed unit from share/systemd/user to /usr/lib/systemd/user.

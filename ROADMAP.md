@@ -7,12 +7,13 @@ native zero-GTK/zero-GNOME authorization agents starting with the
 graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
 `libtam-dbus`.
 
-- **Current version:** `0.4.5` (branch `dev`)
+- **Current version:** `0.4.6` (branch `dev`)
 - **Progress:** 1 of 9 phases done (PH01). PH10 is not planned. PH02, PH03 and the first PH04
   milestone (0.4.0, `access` and `renew`) are built and wait for Fred to
   try them with a real account. PH07's graphical PolicyKit agent has run
   in the Tamlinux session since 0.7.20; its live acceptance checks are
-  not recorded. Password accounts remain planned.
+  not recorded. Password accounts are built (0.4.6); provider presets
+  come next.
 - **Versioning:** Semantic versioning; before `1.0.0` the minor marks a
   phase and the patch a milestone within it. `1.0.0` is the
   security-reviewed release.
@@ -24,7 +25,7 @@ graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
 | **PH01** | 0.1.x | Build and sanitizer harness, strict `tam-ring.ini` config, XDG paths, `printenv` | [P01-foundation.md](plans/P01-foundation.md) | Done (2026-11-28) |
 | **PH02** | 0.2.x | Encrypted token store behind a lock file, `curl` token client, strict JSON reader | [P02-token-store-mvp.md](plans/P02-token-store-mvp.md) | In progress |
 | **PH03** | 0.3.x | `authorize` in a browser: PKCE, 32-byte `state`, one-shot loopback listener, `login_hint` | [P03-authorize-and-pkce.md](plans/P03-authorize-and-pkce.md) | In progress (0.3.4 built) |
-| **PH04** | 0.4.x | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets, app-password accounts | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | In progress (0.4.0 built) |
+| **PH04** | 0.4.x | `access` and `renew` with `refresh_before_expiry`, transient versus re-login errors, provider presets, app-password accounts | [P04-access-and-renewal.md](plans/P04-access-and-renewal.md) | In progress (0.4.0 and 0.4.6 built) |
 | **PH05** | 0.5.x | Device code flow (RFC 8628), `secret-tool` backend, `show --json` | [P05-device-flow-and-keyring.md](plans/P05-device-flow-and-keyring.md) | Planned |
 | **PH06** | 0.6.x, 1.0.0 | Hooks with deadlines, wiping audit, security review, man page, `dump`/`restore` | [P06-hardening.md](plans/P06-hardening.md) | Planned |
 | **PH07** | 0.7.x | Native graphical PolicyKit agent (`tam-ring-polkit`) for `tam-pane` on `tam-atom` + `libtam-dbus` | [P07-polkit-graphical-agent.md](plans/P07-polkit-graphical-agent.md) | In progress |
@@ -111,7 +112,7 @@ All four rows were built on 2026-11-28 inside the one version `0.2.0`
 | **0.4.2** | Link libtam-keymap | Done |
 | **0.4.3–0.4.4** | musl linkage and readelf failure checks | Done |
 | **0.4.5** | Fix: `tam-ring-polkit` registers again when the user's main login session changes | Built (2026-12-26) |
-| Unassigned | Password accounts: `kind = password`, `tam-ring password` without echo, `access` prints the password, no secret in `argv` or output | Planned |
+| **0.4.6** | Password accounts: `kind = password`, `tam-ring password` without echo, `access` prints the password, no secret in `argv` or output | Built (2026-12-26) |
 | Unassigned | `google` and `microsoft` presets: endpoints, default scopes, `auth_uri_fields`, Microsoft `tenant`, reserved fields refused | Planned |
 | Unassigned | Daily-use pass with `mbsync` and `msmtp`, lock wait shorter than the mail tool's own wait | Planned |
 

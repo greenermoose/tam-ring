@@ -44,6 +44,61 @@ static const char *good =
 	"client_id_cmd = pass show oauth/id\n"
 	"refresh_before_expiry = 30\n";
 
+/* Parse text; the error (if any) in err. */
+static int parse(const char *text, struct ring_config *cfg, char *err,
+                 size_t errlen)
+{
+	err[0] = '\0';
+	ring_config_init(cfg);
+	return ring_config_parse(text, cfg, err, errlen);
+}
+
+static void test_kind(void)
+{
+	struct ring_config cfg;
+	char err[256];
+	CHECK(parse("[account.a]\nkind = password\n[account.b]\n"
+	            "kind = oauth2\nauth_uri = https://e.com/a\n"
+	            "token_uri = https://e.com/t\nclient_id = x\n",
+	            &cfg, err, sizeof err) == 0);
+	CHECK(cfg.n_accounts == 2 &&
+	      cfg.accounts[0].kind == RING_KIND_PASSWORD &&
+	      cfg.accounts[1].kind == RING_KIND_OAUTH2);
+	ring_config_free(&cfg);
+
+	/* Every OAuth2 key is refused, whichever line comes first. */
+	static const char *const keys[] = {
+		"auth_uri = https://e.com/a", "token_uri = https://e.com/t",
+		"client_id = x", "client_id_cmd = x", "client_secret = HUSH",
+		"client_secret_cmd = x", "scopes = x",
+		"redirect_uri = http://localhost/", "login_hint = x",
+		"refresh_before_expiry = 5",
+	};
+	for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++) {
+		char text[200], quoted[40];
+		snprintf(quoted, sizeof quoted, "'%.*s'",
+		         (int)strcspn(keys[i], " "), keys[i]);
+		snprintf(text, sizeof text, "[account.a]\n%s\nkind = password\n",
+		         keys[i]);
+		CHECK(parse(text, &cfg, err, sizeof err) < 0);
+		CHECK(strstr(err, "password account") && strstr(err, quoted));
+		CHECK(!strstr(err, "HUSH"));
+		ring_config_free(&cfg);
+	}
+
+	CHECK(parse("[account.a]\nkind = imap\n", &cfg, err, sizeof err) < 0);
+	CHECK(strstr(err, "must be oauth2 or password") != NULL);
+	ring_config_free(&cfg);
+	CHECK(parse("[account.a]\nkind = password\nkind = password\n", &cfg,
+	            err, sizeof err) < 0);
+	CHECK(strstr(err, "given twice") != NULL);
+	ring_config_free(&cfg);
+	CHECK(parse("[account.a]\nkind = password\npassword = HUSH\n", &cfg,
+	            err, sizeof err) < 0);
+	CHECK(strstr(err, "tam-ring password a") && !strstr(err, "HUSH"));
+	ring_config_free(&cfg);
+}
+
 static void test_good(void)
 {
 	struct ring_config cfg;
@@ -185,6 +240,7 @@ static void test_durations(void)
 int main(void)
 {
 	test_good();
+	test_kind();
 	test_defaults();
 	test_refusals();
 	test_durations();

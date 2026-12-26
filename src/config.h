@@ -21,9 +21,19 @@ enum ring_backend {
 	RING_BACKEND_SECRET_TOOL
 };
 
-/* One [account.<name>] section. Strings are NULL when not set. */
+/* How an account signs in: with OAuth2 tokens, or with an app password. */
+enum ring_kind {
+	RING_KIND_OAUTH2 = 0,
+	RING_KIND_PASSWORD
+};
+
+/* One [account.<name>] section. Strings are NULL when not set. A
+ * password account sets nothing but its kind: the password itself is in
+ * the store, never in the config. */
 struct ring_account {
 	char *name;
+	enum ring_kind kind;
+	bool kind_set;            /* given in the section */
 	char *auth_uri;
 	char *token_uri;
 	char *client_id;
@@ -73,6 +83,7 @@ int ring_config_load(const char *path, bool must_exist,
 int ring_parse_duration(const char *s, long *out);
 
 const char *ring_backend_name(enum ring_backend b);
+const char *ring_kind_name(enum ring_kind k);
 
 /* The lead time that applies to an account. */
 long ring_account_refresh(const struct ring_config *cfg,

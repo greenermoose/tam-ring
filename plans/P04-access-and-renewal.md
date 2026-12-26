@@ -1,8 +1,10 @@
 # P04: Transparent access, renewal, provider presets, and app passwords (0.4.x)
 
 - **Phase:** PH04
-- **Status:** in progress. 0.4.0 built, waiting for Fred to try it.
-- **Versions:** 0.4.0. Maintenance used 0.4.1–0.4.5. Future versions are unassigned.
+- **Status:** in progress. 0.4.0 and 0.4.6 built; neither has been tried with a
+  real account.
+- **Versions:** 0.4.0 and 0.4.6. Maintenance used 0.4.1–0.4.5. Future versions are
+  unassigned.
 
 ## Goal
 
@@ -23,12 +25,12 @@ Each row below is its own version, landed in the order shown.
     (network failure, HTTP 408, 429, 500, 502, 503, 504) and needs a new
     login (`invalid_grant` and other refusals). Callers retry the first
     and tell the user about the second (ideas/pizauth.md).
-- **password accounts (decided 2026-11-29; comes after PH03's
-  browser login, also decided 2026-11-29):**
+- **0.4.6 — password accounts (decided 2026-11-29, built 2026-12-26):**
   - `kind = oauth2 | password` in `[account.<name>]`, default `oauth2`,
     so existing files keep working. A password account refuses every
     OAuth2 key (`auth_uri`, `token_uri`, `client_*`, `scopes`,
-    `redirect_uri`, `login_hint`, `provider`).
+    `redirect_uri`, `login_hint`, `provider`) and
+    `refresh_before_expiry`.
   - `tam-ring password <account>` reads the app password from the
     terminal with echo off (or from stdin when it is not a terminal),
     asks twice on a terminal, and writes it gpg-encrypted to
