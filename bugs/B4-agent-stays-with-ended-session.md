@@ -38,5 +38,10 @@ logind sends no D-Bus signal when a login ends but leaves processes
 behind, so the signals alone are not enough.
 
 `tests/test_polkit_session.c` runs the agent on a private bus with a
-stand-in logind and polkitd. It fails with the 0.4.4 agent. A real logout
-with 0.4.5 has not been tried.
+stand-in logind and polkitd. It fails with the 0.4.4 agent.
+
+Fred tried a real logout on bosgame on 2026-12-26, with 0.4.5 in
+~/.local/bin. He logged out of the older login (tty3), and the agent
+registered again with the desktop's login (tty1) in the same second.
+`pkexec /usr/bin/true` showed the prompt and finished silently. This stays
+"Fix available" until the version in Tamlinux 0.8.12 is checked.
