@@ -80,6 +80,9 @@ POLKIT_OBJS = $(patsubst src/%.c,$(B)/%.o,$(POLKIT_SRCS))
 TEST_NAMES = test_access test_config test_json test_record test_store test_http test_gpg \
 	test_pkce test_listen test_authorize test_polkit_helper
 TEST_BINS = $(addprefix $(B)/tests/,$(TEST_NAMES))
+# Runs on a private bus, with this directory in place of logind's.
+SESSION_TEST = $(B)/tests/test_polkit_session
+SESSION_USERS_DIR = $(abspath $(B))/tests/logind-users
 
 .PHONY: all _all check _check test _test sanitize _sanitize install _install uninstall _uninstall clean _clean
 
@@ -107,6 +110,11 @@ $(B)/tests/test_polkit_helper: tests/test_polkit_helper.c $(B)/polkit_helper.o $
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(B)/polkit_helper.o $(B)/secret.o $(LIBTAM_LIBS)
 
+$(SESSION_TEST): tests/test_polkit_session.c src/polkit_dbus.c src/polkit_dbus.h VERSION Makefile
+	@mkdir -p $(@D)
+	$(CC) $(CFLAGS) $(LIBTAM_DBUS_CFLAGS) -DRING_LOGIND_USERS_DIR='"$(SESSION_USERS_DIR)"' $(LDFLAGS) \
+		-o $@ tests/test_polkit_session.c src/polkit_dbus.c $(LIBTAM_DBUS_LIBS) $(LIBTAM_LIBS)
+
 $(B)/tests/%: tests/%.c $(CORE_OBJS)
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(CORE_OBJS) $(LIBTAM_LIBS)
@@ -116,8 +124,9 @@ check:
 	+@$(RUN_SESSION) "tam-ring: check" $(MAKE) --no-print-directory _check
 
 _check:
-	@$(RUN_STAGE) "Build tam-ring, polkit agent, and tests" $(MAKE) $(PAR) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS)
+	@$(RUN_STAGE) "Build tam-ring, polkit agent, and tests" $(MAKE) $(PAR) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit $(TEST_BINS) $(SESSION_TEST)
 	@$(RUN_EACH) "Unit tests" $(TEST_BINS)
+	@$(RUN_STAGE) "Polkit session test" sh tests/polkit_session.sh "$(SESSION_TEST)" "$(SESSION_USERS_DIR)"
 	@$(RUN_STAGE) "CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" sh tests/cli.sh "$(B)/tam-ring" "$(VERSION)"
 	@$(RUN_STAGE) "Polkit CLI tests" env TAM_RING_SANITIZE="$(TAM_RING_SANITIZE)" TAM_PANE="$(TAM_PANE)" sh tests/polkit_cli.sh "$(B)/tam-ring-polkit" "$(VERSION)"
 ifneq ($(TAM_RING_SANITIZE),1)

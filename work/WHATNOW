@@ -3,9 +3,12 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-23, with W21
+Updated: 2026-12-26, with W22
 
 STATE
+
+  0.4.5 on dev (W22): tam-ring-polkit registers again when the user's
+  main login session changes (bugs/B4). Not installed yet.
 
   W21: Fred decided PH10, a password store for Chromium, is not planned.
   Do not build it. The study stays in plans/P10-password-store.md.
@@ -74,6 +77,8 @@ NEXT
 
 WAITING FOR FRED
 
+  - Try 0.4.5: with two console logins, log out of the older one, then
+    run pkexec /usr/bin/true on the desktop. The prompt should appear.
   - Try 0.2.0: make test (it runs gpg with a throwaway key, never
     yours), then add gpg_recipient to [storage] in his tam-ring.ini and
     run build/tam-ring printenv. PH02 is done when he has.

@@ -1,0 +1,33 @@
+W22 THE POLKIT AGENT FOLLOWS THE LOGIN SESSION (0.4.5)
+
+Date: 2026-12-26
+AI harness: Claude Code 2.1.358
+AI model: claude-opus-5-6
+Commits: this commit.
+Transcript: Retained privately by the author.
+
+GUIDANCE
+
+  Fred: "fix the tam-ring bug so it re-registers when its session ends"
+
+DONE
+
+  - src/polkit_dbus.c watches the user's file in /run/systemd/users and
+    registers again when the main session changes. A change during a
+    lookup or registration causes one more lookup afterwards.
+  - XDG_SESSION_ID counts only for the first registration.
+  - A failed registration now logs polkitd's reason.
+  - tests/test_polkit_session.c covers a changed session, an unchanged
+    one, no session, a change before polkitd answers, and a polkitd
+    restart. It fails with the 0.4.4 agent.
+  - make test and make sanitize pass.
+
+FAILED
+
+  Nothing.
+
+HANDOFF
+
+  - Not installed, and a real logout has not been tried (bugs/B4).
+  - polkitd refuses to unregister a session the agent has left, so the
+    old registration stays until the agent exits.

@@ -94,3 +94,8 @@ IN THIS REPOSITORY
                                      of client_secret in freed memory
     B2-tam-exec-output-not-wiped.md  libtam's tam_exec leaves copies of
                                      decrypted tokens in freed memory
+    B3-failed-at-logout.md           tam-ring-polkit sometimes fails at
+                                     logout
+    B4-agent-stays-with-ended-session.md
+                                     tam-ring-polkit stays with a login
+                                     session that has ended

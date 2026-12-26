@@ -3,9 +3,9 @@
  * polkit_dbus.h - System D-Bus PolicyKit AuthenticationAgent interface.
  *
  * Exports /org/tamlinux/Ring/PolkitAgent on org.freedesktop.PolicyKit1,
- * registers for the current logind graphical session (without libsystemd),
- * queues BeginAuthentication requests, and handles CancelAuthentication and
- * polkitd restarts.
+ * registers for the user's main logind session (without libsystemd) and again
+ * when that session changes, queues BeginAuthentication requests, and handles
+ * CancelAuthentication and polkitd restarts.
  */
 #ifndef TAM_RING_POLKIT_DBUS_H
 #define TAM_RING_POLKIT_DBUS_H

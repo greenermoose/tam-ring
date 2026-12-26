@@ -2,7 +2,7 @@
 
 - **Phase:** PH04
 - **Status:** in progress. 0.4.0 built, waiting for Fred to try it.
-- **Versions:** 0.4.0. Maintenance used 0.4.1–0.4.4. Future versions are unassigned.
+- **Versions:** 0.4.0. Maintenance used 0.4.1–0.4.5. Future versions are unassigned.
 
 ## Goal
 

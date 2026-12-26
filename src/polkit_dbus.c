@@ -2,11 +2,13 @@
 #include "polkit_dbus.h"
 
 #include <dbus/dbus.h>
+#include <errno.h>
 #include <pwd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <tam_dbus.h>
+#include <tam_watch.h>
 #include <unistd.h>
 
 #define POLKIT_BUS_NAME "org.freedesktop.PolicyKit1"
@@ -21,6 +23,12 @@
 #define LOGIN1_USER_IFACE "org.freedesktop.login1.User"
 #define LOGIN1_SESSION_IFACE "org.freedesktop.login1.Session"
 #define DBUS_PROPS_IFACE "org.freedesktop.DBus.Properties"
+
+/* logind (or elogind) replaces the file named after the user ID here each time
+ * the user's main session changes. polkitd takes that session from this file. */
+#ifndef RING_LOGIND_USERS_DIR
+#define RING_LOGIND_USERS_DIR "/run/systemd/users"
+#endif
 
 #define RING_POLKIT_QUEUE_MAX 32
 
@@ -37,10 +45,12 @@ struct ring_polkit_dbus {
 	void *data;
 	tam_dbus_id_t export_id;
 	tam_dbus_id_t watch_id;
-	tam_dbus_id_t reg_call_id;
+	tam_dbus_id_t reg_call_id; /* the session lookup or registration under way */
+	tam_watch_t *watch;
 	char *polkit_owner;
 	char *session_id;
 	bool registered;
+	bool recheck; /* the user file changed during reg_call_id */
 	bool stopping;
 	struct pending_req *head;
 	struct pending_req *tail;
@@ -175,6 +185,17 @@ static bool append_subject(DBusMessageIter *iter, const char *session_id)
 	       dbus_message_iter_close_container(iter, &st);
 }
 
+static void resolve_session_and_register(struct ring_polkit_dbus *d);
+
+/* Look again if the user file changed while the last lookup was running. */
+static void registration_settled(struct ring_polkit_dbus *d)
+{
+	if (!d->recheck)
+		return;
+	d->recheck = false;
+	resolve_session_and_register(d);
+}
+
 static void on_register_reply(enum tam_dbus_status status,
                               DBusMessage *reply, void *data)
 {
@@ -186,11 +207,17 @@ static void on_register_reply(enum tam_dbus_status status,
 		        d->session_id ? "session " : "unix-process",
 		        d->session_id ? d->session_id : "");
 	} else {
-		const char *err = (reply && dbus_message_get_type(reply) == DBUS_MESSAGE_TYPE_ERROR)
-			? dbus_message_get_error_name(reply) : "failed";
-		fprintf(stderr, "tam-ring-polkit: RegisterAuthenticationAgent failed (%s)\n",
-		        err ? err : "unknown");
+		const char *err = NULL;
+		if (reply && dbus_message_get_type(reply) == DBUS_MESSAGE_TYPE_ERROR &&
+		    !dbus_message_get_args(reply, NULL, DBUS_TYPE_STRING, &err,
+		                           DBUS_TYPE_INVALID))
+			err = dbus_message_get_error_name(reply);
+		fprintf(stderr, "tam-ring-polkit: could not register for %s%s: %s\n",
+		        d->session_id ? "session " : "unix-process",
+		        d->session_id ? d->session_id : "",
+		        err ? err : "no reply");
 	}
+	registration_settled(d);
 }
 
 static void send_register(struct ring_polkit_dbus *d)
@@ -219,11 +246,34 @@ static void send_register(struct ring_polkit_dbus *d)
 	dbus_message_unref(msg);
 }
 
+/* Register for session `sid`, or for the last known one when sid is NULL. An
+ * agent already registered there stays as it is. polkitd refuses to
+ * unregister a session the agent has left, so an older registration stays
+ * until the bus connection closes. */
+static void register_for(struct ring_polkit_dbus *d, const char *sid)
+{
+	if (d->registered &&
+	    (!sid || (d->session_id && strcmp(sid, d->session_id) == 0))) {
+		registration_settled(d);
+		return;
+	}
+	if (sid) {
+		char *copy = strdup(sid);
+		if (copy) {
+			free(d->session_id);
+			d->session_id = copy;
+		}
+	}
+	d->registered = false;
+	send_register(d);
+}
+
 static void on_user_display_reply(enum tam_dbus_status status,
                                   DBusMessage *reply, void *data)
 {
 	struct ring_polkit_dbus *d = data;
 	d->reg_call_id = 0;
+	const char *found = NULL;
 	if (status == TAM_DBUS_OK && reply) {
 		DBusMessageIter iter, var, st;
 		if (dbus_message_iter_init(reply, &iter) &&
@@ -234,15 +284,13 @@ static void on_user_display_reply(enum tam_dbus_status status,
 				if (dbus_message_iter_get_arg_type(&st) == DBUS_TYPE_STRING) {
 					const char *sid = NULL;
 					dbus_message_iter_get_basic(&st, &sid);
-					if (sid && *sid) {
-						free(d->session_id);
-						d->session_id = strdup(sid);
-					}
+					if (sid && *sid)
+						found = sid;
 				}
 			}
 		}
 	}
-	send_register(d);
+	register_for(d, found);
 }
 
 static void on_get_user_reply(enum tam_dbus_status status,
@@ -272,7 +320,7 @@ static void on_get_user_reply(enum tam_dbus_status status,
 				return;
 		}
 	}
-	send_register(d);
+	register_for(d, NULL);
 }
 
 static void on_session_id_reply(enum tam_dbus_status status,
@@ -289,9 +337,7 @@ static void on_session_id_reply(enum tam_dbus_status status,
 				const char *sid = NULL;
 				dbus_message_iter_get_basic(&var, &sid);
 				if (sid && *sid) {
-					free(d->session_id);
-					d->session_id = strdup(sid);
-					send_register(d);
+					register_for(d, sid);
 					return;
 				}
 			}
@@ -311,7 +357,7 @@ static void on_session_id_reply(enum tam_dbus_status status,
 		if (d->reg_call_id)
 			return;
 	}
-	send_register(d);
+	register_for(d, NULL);
 }
 
 static void on_session_by_pid_reply(enum tam_dbus_status status,
@@ -349,11 +395,10 @@ static void resolve_session_and_register(struct ring_polkit_dbus *d)
 {
 	if (!d->bus || d->stopping)
 		return;
+	/* The environment names the session at start, so it counts only once. */
 	const char *env_sid = getenv("XDG_SESSION_ID");
-	if (env_sid && *env_sid) {
-		free(d->session_id);
-		d->session_id = strdup(env_sid);
-		send_register(d);
+	if (!d->session_id && env_sid && *env_sid) {
+		register_for(d, env_sid);
 		return;
 	}
 	DBusMessage *msg = dbus_message_new_method_call(
@@ -370,7 +415,33 @@ static void resolve_session_and_register(struct ring_polkit_dbus *d)
 		if (d->reg_call_id)
 			return;
 	}
-	send_register(d);
+	register_for(d, NULL);
+}
+
+/* The user's sessions changed. Without this the agent would stay with a
+ * session that has ended, and no prompt would appear. */
+static void on_user_file(int id, unsigned events, void *data)
+{
+	(void)id;
+	(void)events;
+	struct ring_polkit_dbus *d = data;
+	if (!d->polkit_owner || d->stopping)
+		return;
+	if (d->reg_call_id)
+		d->recheck = true;
+	else
+		resolve_session_and_register(d);
+}
+
+static void watch_sessions(struct ring_polkit_dbus *d)
+{
+	char path[sizeof RING_LOGIND_USERS_DIR + 16];
+	snprintf(path, sizeof path, "%s/%u", RING_LOGIND_USERS_DIR,
+	         (unsigned)getuid());
+	d->watch = tam_watch_new(d->loop, 1);
+	if (!d->watch || tam_watch_add_file(d->watch, path, on_user_file, d) < 0)
+		fprintf(stderr, "tam-ring-polkit: cannot follow login sessions (%s: %s)\n",
+		        path, strerror(errno));
 }
 
 static void on_polkit_owner(const char *owner, void *data)
@@ -379,6 +450,11 @@ static void on_polkit_owner(const char *owner, void *data)
 	free(d->polkit_owner);
 	d->polkit_owner = (owner && *owner) ? strdup(owner) : NULL;
 	d->registered = false;
+	d->recheck = false;
+	if (d->reg_call_id) {
+		tam_dbus_cancel(d->bus, d->reg_call_id);
+		d->reg_call_id = 0;
+	}
 	if (d->polkit_owner && !d->stopping)
 		resolve_session_and_register(d);
 }
@@ -653,6 +729,7 @@ struct ring_polkit_dbus *ring_polkit_dbus_start(
 		free(d);
 		return NULL;
 	}
+	watch_sessions(d);
 	d->export_id = tam_dbus_export_async(d->bus, RING_POLKIT_OBJECT_PATH,
 	                                     on_agent_method, d);
 	d->watch_id = tam_dbus_watch_name(d->bus, POLKIT_BUS_NAME,
@@ -703,6 +780,8 @@ void ring_polkit_dbus_stop(struct ring_polkit_dbus *d)
 	if (!d)
 		return;
 	d->stopping = true;
+	tam_watch_free(d->watch);
+	d->watch = NULL;
 
 	while (d->head) {
 		struct pending_req *cur = d->head;
