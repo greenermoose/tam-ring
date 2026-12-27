@@ -7,7 +7,7 @@ native zero-GTK/zero-GNOME authorization agents starting with the
 graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
 `libtam-dbus`.
 
-- **Current version:** `0.4.7` (branch `dev`)
+- **Current version:** `0.4.8` (branch `dev`)
 - **Progress:** 1 of 9 phases done (PH01). PH10 is not planned. PH02, PH03 and the first PH04
   milestone (0.4.0, `access` and `renew`) are built and wait for Fred to
   try them with a real account. PH07's graphical PolicyKit agent has run
@@ -114,6 +114,7 @@ All four rows were built on 2026-11-28 inside the one version `0.2.0`
 | **0.4.5** | Fix: `tam-ring-polkit` registers again when the user's main login session changes | Built (2026-12-26) |
 | **0.4.6** | Password accounts: `kind = password`, `tam-ring password` without echo, `access` prints the password, no secret in `argv` or output | Built (2026-12-26) |
 | **0.4.7** | `provider = google` (OAuth2 or an app password) and `provider = yahoo` (app password only): published endpoints and scope, which cannot be redirected | Built (2026-12-26) |
+| **0.4.8** | Fix: no core dump while a secret is in memory (B5), from the 0.9 security review | Built (2026-12-26) |
 | Unassigned | `microsoft` preset with `tenant` | Planned |
 | Unassigned | Daily-use pass with `mbsync` and `msmtp`, lock wait shorter than the mail tool's own wait | Planned |
 

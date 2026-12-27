@@ -19,7 +19,6 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/prctl.h>
 #include <termios.h>
 #include <time.h>
 #include <tam.h>
@@ -265,9 +264,6 @@ int ring_password(const struct ring_config *cfg,
 	}
 	free(state_dir);
 
-	/* A crash or Ctrl+\ must not leave the password in a core dump. */
-	int dumpable = prctl(PR_GET_DUMPABLE, 0, 0, 0, 0);
-	prctl(PR_SET_DUMPABLE, 0, 0, 0, 0);
 	char *password = NULL;
 	int rc = isatty(in_fd)
 	             ? ask_twice(a->name, &password, err, sizeof err)
@@ -275,8 +271,6 @@ int ring_password(const struct ring_config *cfg,
 	if (rc == 0)
 		rc = store_password(&store, a->name, password, err, sizeof err);
 	ring_secret_free(password);
-	if (dumpable == 1)
-		prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
 	ring_store_close(&store);
 	if (rc < 0) {
 		fprintf(errs, "tam-ring: %s\n", err);

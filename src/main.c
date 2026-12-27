@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
 #include <tam.h>
 #include <unistd.h>
 /* Built and tested against libtam 0.20.7 (libtam work/W36). */
@@ -136,6 +137,10 @@ static int cmd_account(enum account_command command, const char *config_path,
 	bool found = false;
 	char err[512];
 	int rc = RING_EXIT_TRANSIENT;
+	/* From here secrets are in memory: a crash or Ctrl+\ must not leave
+	 * them in a core dump. gpg and curl are dumpable again after exec. */
+	int dumpable = prctl(PR_GET_DUMPABLE, 0, 0, 0, 0);
+	prctl(PR_SET_DUMPABLE, 0, 0, 0, 0);
 	if (!config_path) {
 		fprintf(stderr, "tam-ring: cannot find the config path\n");
 	} else if (ring_config_load(config_path, true, &cfg, &found, err,
@@ -150,6 +155,9 @@ static int cmd_account(enum account_command command, const char *config_path,
 	}
 	ring_config_free(&cfg);
 	free(default_path);
+	/* LeakSanitizer needs this back at exit. */
+	if (dumpable == 1)
+		prctl(PR_SET_DUMPABLE, 1, 0, 0, 0);
 	return rc;
 }
 

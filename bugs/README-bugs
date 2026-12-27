@@ -99,3 +99,5 @@ IN THIS REPOSITORY
     B4-agent-stays-with-ended-session.md
                                      tam-ring-polkit stays with a login
                                      session that has ended
+    B5-secrets-could-be-dumped.md    a crash could write decrypted
+                                     secrets to a core dump

@@ -16,6 +16,7 @@ mkdir -p "$t/bin" "$t/home" "$t/tmp"
 cat >"$t/bin/gpg" <<EOF2
 #!/bin/sh
 { echo "gpg \$*"; env; } >>"$t/children"
+stat -c %u /proc/\$PPID/environ >>"$t/owners"
 [ ! -e "$t/gpg-fails" ] || exit 2
 exec tr 'A-Za-z' 'N-ZA-Mn-za-m'
 EOF2
@@ -145,6 +146,20 @@ says "run tam-ring password yahoo"
 run 0 'LEAKSIX\n' password yahoo
 run 0 '' access yahoo
 prints "LEAKSIX"
+
+# While tam-ring holds a secret it is not dumpable, so a crash writes no
+# core dump of it. /proc then gives its files to root, which gpg's parent
+# shows. Run as root this proves nothing.
+undumpable() {
+	[ -s "$t/owners" ] || fail "$1: gpg was not run"
+	! grep -qvx 0 "$t/owners" || fail "$1: tam-ring could dump core"
+	rm -f "$t/owners"
+}
+rm -f "$t/owners"
+run 0 '' access mail
+undumpable access
+run 0 'LEAKTHREE' password mail
+undumpable password
 
 # On a terminal.
 "$tty_test" "$bin" "$cfgdir/tam-ring.ini" || fail "test_password_tty"

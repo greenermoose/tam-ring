@@ -3,9 +3,13 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-26, with W24
+Updated: 2026-12-26, with W25
 
 STATE
+
+  0.4.8 on dev (W25): the security review (reviews/R1) found no serious
+  fault. access, renew and authorize can no longer dump core (bugs/B5).
+  Not installed on bosgame.
 
   0.4.7 on dev (W24): provider = google and provider = yahoo. The
   account holds only the user's own values. Yahoo takes an app password

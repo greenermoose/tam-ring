@@ -1,0 +1,28 @@
+W25 SECURITY REVIEW OF PASSWORDS AND PRESETS (0.4.8)
+
+Date: 2026-12-26
+AI harness: Claude Code 2.1.358
+AI model: claude-sonnet-5-6
+Commits: this commit.
+Transcript: Retained privately by the author.
+
+GUIDANCE
+
+  Fred: "Plan: Do the next open work slice of tamlinux 0.9. Coordinate
+  with the other agents." The slice was NB15; Fred approved a written plan
+  first.
+
+DONE
+
+  - reviews/R1: no serious finding.
+  - bugs/B5: account commands turn core dumps off; a test failed first.
+  - make test and make sanitize pass on Arch.
+
+FAILED
+
+  - The first form of the new test overwrote a password a later check
+    reads. It now runs before the terminal test.
+
+HANDOFF
+
+  - R1 finding 2 (C1 characters in provider error text) is open.
