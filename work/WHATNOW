@@ -3,9 +3,12 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-26, with W25
+Updated: 2026-12-27, with W26
 
 STATE
+
+  0.4.9 on dev (W26): shorter rebuilds. The program is unchanged. Not
+  installed on bosgame.
 
   0.4.8 on dev (W25): the security review (reviews/R1) found no serious
   fault. access, renew and authorize can no longer dump core (bugs/B5).

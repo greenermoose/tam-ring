@@ -55,8 +55,12 @@ LIBTAM_LIBS := $(shell $(PKG_CONFIG) --libs libtam)
 LIBTAM_KEYMAP_LIBS := $(shell $(PKG_CONFIG) --libs libtam-keymap)
 LIBTAM_DBUS_CFLAGS := $(shell $(PKG_CONFIG) --cflags libtam-dbus)
 LIBTAM_DBUS_LIBS := $(shell $(PKG_CONFIG) --libs libtam-dbus)
+# Relink when an installed static library changes.
+LIBTAM_ARCHIVES := $(shell $(PKG_CONFIG) --variable=archives libtam)
+POLKIT_ARCHIVES := $(sort $(LIBTAM_ARCHIVES) $(foreach p,libtam-keymap libtam-dbus,$(shell $(PKG_CONFIG) --variable=archives $(p))))
 ATOM_CFLAGS := $(if $(wildcard $(ATOM_PREFIX)/include/atom/atom.h),-I$(ATOM_PREFIX)/include,$(shell $(PKG_CONFIG) --cflags tam-atom))
 ATOM_LIBS := $(if $(wildcard $(ATOM_PREFIX)/lib/libatom.a),$(ATOM_PREFIX)/lib/libatom.a,$(shell $(PKG_CONFIG) --libs tam-atom))
+POLKIT_ARCHIVES += $(filter %.a,$(ATOM_LIBS))
 endif
 
 CFLAGS ?= -O2 -g
@@ -94,30 +98,33 @@ all:
 _all:
 	@$(RUN_STAGE) "Build tam-ring and tam-ring-polkit" $(MAKE) $(PAR) --no-print-directory $(B)/tam-ring $(B)/tam-ring-polkit
 
-$(B)/polkit_%.o: src/polkit_%.c VERSION Makefile
+# These two print the version.
+$(B)/main.o $(B)/polkit_main.o: VERSION
+
+$(B)/polkit_%.o: src/polkit_%.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(POLKIT_CFLAGS) -c -o $@ $<
 
-$(B)/%.o: src/%.c VERSION Makefile
+$(B)/%.o: src/%.c Makefile
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-$(B)/tam-ring: $(MAIN_OBJ) $(CORE_OBJS)
+$(B)/tam-ring: $(MAIN_OBJ) $(CORE_OBJS) $(LIBTAM_ARCHIVES)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(MAIN_OBJ) $(CORE_OBJS) $(LIBTAM_LIBS)
 
-$(B)/tam-ring-polkit: $(POLKIT_OBJS) $(B)/secret.o
+$(B)/tam-ring-polkit: $(POLKIT_OBJS) $(B)/secret.o $(POLKIT_ARCHIVES)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(POLKIT_OBJS) $(B)/secret.o $(POLKIT_LIBS)
 
-$(B)/tests/test_polkit_helper: tests/test_polkit_helper.c $(B)/polkit_helper.o $(B)/secret.o
+$(B)/tests/test_polkit_helper: tests/test_polkit_helper.c $(B)/polkit_helper.o $(B)/secret.o $(LIBTAM_ARCHIVES)
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(B)/polkit_helper.o $(B)/secret.o $(LIBTAM_LIBS)
 
-$(SESSION_TEST): tests/test_polkit_session.c src/polkit_dbus.c src/polkit_dbus.h VERSION Makefile
+$(SESSION_TEST): tests/test_polkit_session.c src/polkit_dbus.c src/polkit_dbus.h Makefile $(POLKIT_ARCHIVES)
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LIBTAM_DBUS_CFLAGS) -DRING_LOGIND_USERS_DIR='"$(SESSION_USERS_DIR)"' $(LDFLAGS) \
 		-o $@ tests/test_polkit_session.c src/polkit_dbus.c $(LIBTAM_DBUS_LIBS) $(LIBTAM_LIBS)
 
-$(B)/tests/%: tests/%.c $(CORE_OBJS)
+$(B)/tests/%: tests/%.c $(CORE_OBJS) $(LIBTAM_ARCHIVES)
 	@mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $< $(CORE_OBJS) $(LIBTAM_LIBS)
 
