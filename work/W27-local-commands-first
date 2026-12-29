@@ -1,0 +1,24 @@
+W27 COMMANDS IN ~/.local/bin COME FIRST (0.4.10)
+
+Date: 2026-12-29
+AI harness: Claude Code 2.1.358
+AI model: claude-opus-5-6
+Commits: This record accompanies the change.
+
+GUIDANCE
+
+  Fred: "Make it so programs in ~/.local/bin/ get picked up and have
+  priority. I don't want this to be so difficult. It should be super easy
+  to try things and remove trials just by putting binaries in ~/.local/bin/
+  or removing them. This should work across all Tamlinux programs at all
+  levels."
+
+DONE
+
+  - The service that asks for a password looks for tam-ring-polkit in
+    ~/.local/bin, then where it was installed. systemd looks each time the
+    service starts.
+
+CHECKED
+
+  - make test passes. tests/install.sh checks the search path.

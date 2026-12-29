@@ -4,7 +4,10 @@ PartOf=tam-pane-session.target
 After=graphical-session.target
 
 [Service]
-ExecStart=@BINDIR@/tam-ring-polkit
+# Looked up at every start, so a copy in ~/.local/bin comes before the
+# packaged one while it exists. This is also the PATH of the service.
+ExecSearchPath=%h/.local/bin:@BINDIR@:/usr/bin/tamlinux:/usr/lib/tamlinux/current/bin:/usr/local/bin:/usr/bin
+ExecStart=tam-ring-polkit
 Restart=on-failure
 RestartSec=2
 
