@@ -1,9 +1,9 @@
 # B2: libtam's tam_exec leaves copies of decrypted tokens in freed memory
 
-- **Status:** Confirmed
+- **Status:** Fix available
 - **Severity:** low
-- **Affected versions:** 0.2.0
-- **Fixed in:**
+- **Affected versions:** 0.2.0 to 0.4.10
+- **Fixed in:** 0.4.11, with libtam 0.57.0
 - **Reported:** 2026-11-28, by Claude while building 0.2.0
 - **Found by:** reading libtam 0.15.2 `src/tam_exec.c`
 
@@ -37,9 +37,10 @@ Read `capture_read` and `tam_exec_result_free` in libtam's
 
 ## Fix and verification
 
-The fix belongs in libtam, together with B1: an option on
-`tam_exec_opts_t` (for example `wipe`) that grows the buffer by
-allocating, copying and wiping instead of `realloc`, and wipes on free.
-Then raise tam-ring's `LIBTAM_MIN`, drop its own wiping of the result
-buffers, and close this record. The exposure is local to the tam-ring
-process, which exits at once.
+libtam 0.57.0 ([libtam `ecb48ad`](https://github.com/greenermoose/libtam/commit/ecb48ad)) has a `wipe`
+option for `tam_exec`. The output buffer then grows by allocating, copying
+and clearing, and is cleared before it is freed. tam-ring 0.4.11 sets the
+option for `gpg`, `curl` and the commands that supply a client ID or
+secret, and no longer wipes those buffers itself. libtam's
+`tests/test_wipe.c` checks output over 4 KiB. Not yet checked in a build
+Fred runs.

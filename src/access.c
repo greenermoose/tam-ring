@@ -121,6 +121,7 @@ static int resolve_command(const char *command, const char *field,
 	tam_exec_opts_t opts = {
 		.timeout_ms = 10000,
 		.max_output = 4096,
+		.wipe = true,
 	};
 	tam_exec_result_t res = tam_exec_opts((const char *const *)argv, &opts);
 	int rc = 0;
@@ -160,8 +161,6 @@ static int resolve_command(const char *command, const char *field,
 			}
 		}
 	}
-	if (res.stdout_buf)
-		ring_wipe(res.stdout_buf, res.stdout_len);
 	tam_exec_result_free(&res);
 	free_argv(argv);
 	return rc;

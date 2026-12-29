@@ -42,10 +42,9 @@ static void first_line(const tam_exec_result_t *res, char *buf, size_t n)
 	buf[len] = '\0';
 }
 
-/* Run gpg with in on stdin; on success, take its stdout. secret_out says
- * the output is plain text to wipe. */
+/* Run gpg with in on stdin; on success, take its stdout. */
 static int run_gpg(const struct ring_crypt *c, const char *const argv[],
-                   const char *in, size_t len, bool secret_out, char **out,
+                   const char *in, size_t len, char **out,
                    size_t *out_len, char *err, size_t errlen)
 {
 	*out = NULL;
@@ -54,6 +53,7 @@ static int run_gpg(const struct ring_crypt *c, const char *const argv[],
 		.input = in,
 		.input_len = len,
 		.max_output = GPG_MAX_OUTPUT,
+		.wipe = true, /* one side is always plain text */
 	};
 	tam_exec_result_t res = tam_exec_opts(argv, &opts);
 	int rc = 0;
@@ -72,7 +72,7 @@ static int run_gpg(const struct ring_crypt *c, const char *const argv[],
 		rc = set_err(err, errlen, "%s failed (exit %d)%s%s", c->program,
 		             res.exit_code, why[0] ? ": " : "", why);
 	} else {
-		/* An exact copy, so the result buffer can be wiped and freed. */
+		/* An exact copy: the result buffer is wiped and freed below. */
 		char *copy = malloc(res.stdout_len + 1);
 		if (!copy) {
 			rc = set_err(err, errlen, "out of memory");
@@ -83,9 +83,6 @@ static int run_gpg(const struct ring_crypt *c, const char *const argv[],
 			*out_len = res.stdout_len;
 		}
 	}
-	/* libtam does not wipe its buffers (B2): wipe what is left here. */
-	if (secret_out && res.stdout_buf)
-		ring_wipe(res.stdout_buf, res.stdout_len);
 	tam_exec_result_free(&res);
 	return rc;
 }
@@ -98,7 +95,7 @@ static int gpg_encrypt(const struct ring_crypt *c, const char *in,
 		c->program, "--batch", "--quiet", "--no-tty", "--yes",
 		"--encrypt", "--recipient", c->recipient, NULL
 	};
-	return run_gpg(c, argv, in, len, false, out, out_len, err, errlen);
+	return run_gpg(c, argv, in, len, out, out_len, err, errlen);
 }
 
 static int gpg_decrypt(const struct ring_crypt *c, const char *in,
@@ -108,7 +105,7 @@ static int gpg_decrypt(const struct ring_crypt *c, const char *in,
 	const char *const argv[] = {
 		c->program, "--batch", "--quiet", "--no-tty", "--decrypt", NULL
 	};
-	return run_gpg(c, argv, in, len, true, out, out_len, err, errlen);
+	return run_gpg(c, argv, in, len, out, out_len, err, errlen);
 }
 
 void ring_crypt_gpg(struct ring_crypt *c, const char *program,

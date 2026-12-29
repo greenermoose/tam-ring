@@ -43,7 +43,7 @@ JOBS        ?= $(shell nproc)
 PAR          = $(if $(findstring jobserver,$(MAKEFLAGS)),,-j$(JOBS))
 
 # libtam, linked statically (it ships only libtam.a).
-LIBTAM_MIN = 0.31.1
+LIBTAM_MIN = 0.57.0
 export PKG_CONFIG_PATH := $(LIBTAM_PREFIX)/lib/pkgconfig:$(ATOM_PREFIX)/lib/pkgconfig$(if $(PKG_CONFIG_PATH),:$(PKG_CONFIG_PATH))
 ifeq ($(filter clean _clean uninstall _uninstall,$(MAKECMDGOALS)),)
 LIBTAM_OK := $(shell $(PKG_CONFIG) --atleast-version=$(LIBTAM_MIN) libtam 2>/dev/null && echo yes)

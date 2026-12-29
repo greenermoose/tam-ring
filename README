@@ -20,7 +20,7 @@ Planned sibling tools in the same remit (see ROADMAP.md and plans/):
   tam-ring-pinentry    GPG pinentry program (PH09)
   tam-ring-askpass     SSH_ASKPASS / SUDO_ASKPASS prompt (PH09)
 
-Status: 0.4.10. Accounts sign in with OAuth2 (authorize, access, renew)
+Status: 0.4.11. Accounts sign in with OAuth2 (authorize, access, renew)
 or with an app password (password, access). Gmail and Yahoo have presets.
 None of this has been used with a real account yet.
 "make install" writes the tam-ring-polkit user unit. The unit looks for
@@ -52,7 +52,7 @@ DESIGN
 
 BUILD AND TRY
 
-  Needs a C17 compiler, GNU Make, pkg-config, libtam 0.31.1 or later
+  Needs a C17 compiler, GNU Make, pkg-config, libtam 0.57.0 or later
   (with libtam-dbus for tam-ring-polkit), tam-atom (for tam-ring-polkit)
   and libdbus-1. At run time tam-ring needs curl and gpg; tam-ring-polkit
   needs polkitd and polkit-agent-helper-1 (socket-activated or setuid).

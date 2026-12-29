@@ -1,9 +1,9 @@
 # B1: libtam's INI parser leaves a copy of client_secret in freed memory
 
-- **Status:** Confirmed
+- **Status:** Fix available
 - **Severity:** low
-- **Affected versions:** 0.1.0
-- **Fixed in:**
+- **Affected versions:** 0.1.0 to 0.4.10
+- **Fixed in:** 0.4.11, with libtam 0.57.0
 - **Reported:** 2026-11-28, by Claude while building 0.1.0
 - **Found by:** reading libtam 0.15.2 `src/tam_ini.c`
 
@@ -32,8 +32,8 @@ passcodes; the INI parser has no such step.
 
 ## Fix and verification
 
-The fix belongs in libtam: wipe the copy (its length is known) before
-each `free`. Then raise tam-ring's `LIBTAM_MIN` to that version and close
-this record. Until then, keeping the secret out of the file with
-`client_secret_cmd` avoids it, which `sandbox/tam-ring.ini` shows. The
-exposure is local to the tam-ring process, which exits at once.
+libtam 0.57.0 ([libtam `ecb48ad`](https://github.com/greenermoose/libtam/commit/ecb48ad)) clears the
+parser's copy before each `free`, and tam-ring 0.4.11 needs that version.
+libtam's `tests/test_wipe.c` searches every block libtam frees for a
+marker; it failed on the old parser and passes now. Not yet checked in a
+build Fred runs.

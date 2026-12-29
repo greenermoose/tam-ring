@@ -76,8 +76,8 @@ refused there.
 most 64 KiB, reads it into one buffer of exactly that size, parses it with
 `tam_ini_parse_string` and wipes the buffer. The permission check on a
 file holding a `client_secret` uses the same open file, so a file swapped
-between the check and the read cannot slip through. libtam's parser keeps
-an unwiped copy of the text (B1).
+between the check and the read cannot slip through. libtam's parser
+clears its own copy of the text.
 
 The parse callback checks each value as it arrives, so an error names its
 line. Checks that need the whole account (both endpoints present, one
@@ -230,8 +230,8 @@ config on stdin. The result is one of:
     RING_HTTP_TRANSPORT   no response (network, TLS, timeout, status 000)
     RING_HTTP_LOCAL       tam-ring's own failure (bad input, no curl)
 
-The body is copied out exactly and both buffers are wiped (B2 covers the
-copies libtam leaves).
+The body is copied out exactly and both buffers are wiped, as is every
+copy libtam makes (`wipe` in `tam_exec_opts_t`).
 
 ## Paths
 

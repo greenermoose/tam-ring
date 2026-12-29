@@ -135,6 +135,7 @@ enum ring_http_result ring_http_post_form(const char *url,
 		.input = cfg,
 		.input_len = (size_t)cfg_len,
 		.max_output = RING_HTTP_MAX + 16,
+		.wipe = true, /* the body holds tokens */
 	};
 	tam_exec_result_t res = tam_exec_opts(argv, &opts);
 	ring_wipe(cfg, (size_t)cfg_len);
@@ -189,9 +190,6 @@ enum ring_http_result ring_http_post_form(const char *url,
 			}
 		}
 	}
-	/* The body holds tokens; libtam does not wipe its buffers (B2). */
-	if (res.stdout_buf)
-		ring_wipe(res.stdout_buf, res.stdout_len);
 	tam_exec_result_free(&res);
 	return r;
 }

@@ -3,9 +3,12 @@ WHATNOW
 What tam-ring is doing now and what comes next. Read this first; revise
 it at the end of every session (work/README-work).
 
-Updated: 2026-12-29, with W27
+Updated: 2026-12-29, with W28
 
 STATE
+
+  0.4.11 on dev (W28): no copy of a secret stays in freed memory in
+  libtam (bugs/B1, bugs/B2). Needs libtam 0.57.0.
 
   0.4.10 on dev (W27): the password service uses tam-ring-polkit from
   ~/.local/bin when it is there. Not installed on bosgame.

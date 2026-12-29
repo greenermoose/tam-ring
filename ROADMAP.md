@@ -7,7 +7,7 @@ native zero-GTK/zero-GNOME authorization agents starting with the
 graphical PolicyKit agent (`tam-ring-polkit`) on `tam-atom` and
 `libtam-dbus`.
 
-- **Current version:** `0.4.10` (branch `dev`)
+- **Current version:** `0.4.11` (branch `dev`)
 - **Progress:** 1 of 9 phases done (PH01). PH10 is not planned. PH02, PH03 and the first PH04
   milestone (0.4.0, `access` and `renew`) are built and wait for Fred to
   try them with a real account. PH07's graphical PolicyKit agent has run
@@ -131,7 +131,7 @@ All four rows were built on 2026-11-28 inside the one version `0.2.0`
 | Version | Milestone | Status |
 | --- | --- | --- |
 | **0.6.0** | `auth_notify_cmd` and `token_event_cmd` through `tam_exec`, 10 s deadline, account and URL in the environment, hooks after the token is printed | Planned |
-| **0.6.1** | Wiping audit over every secret buffer, full sanitizer and fake-provider suite, B1 and B2 fixed or recorded as bugs | Planned |
+| **0.6.1** | Wiping audit over every secret buffer, full sanitizer and fake-provider suite (B1 and B2 are fixed in 0.4.11) | Planned |
 | **0.6.2** | Security review in `reviews/`, man page, settle `revoke` and `error_notify_cmd` | Planned |
 | **1.0.0** | `dump` and `restore` for backup pipelines, failed restore reported, Fred accepts daily use | Planned |
 
