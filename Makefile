@@ -19,7 +19,7 @@ TAM_PANE ?= ../tam-pane/build/tam-pane
 B ?= build
 PKG_CONFIG ?= pkg-config
 VERSION := $(shell tr -d '[:space:]' < VERSION)
-LUA ?= lua
+LUA ?= lua5.5
 TIMING ?= 1
 export TIMING
 
