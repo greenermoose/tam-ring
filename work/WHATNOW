@@ -7,6 +7,8 @@ Updated: 2026-12-29, with W28
 
 STATE
 
+  0.4.12 on dev (W29): The password dialog has a self-contained Guide.
+
   0.4.11 on dev (W28): no copy of a secret stays in freed memory in
   libtam (bugs/B1, bugs/B2). Needs libtam 0.57.0.
 

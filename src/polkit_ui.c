@@ -7,6 +7,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifndef TAM_RING_VERSION
+#define TAM_RING_VERSION "unknown"
+#endif
+
 struct ring_polkit_ui {
 	struct ring_polkit_ui_cbs cbs;
 	void *data;
@@ -36,6 +40,23 @@ void ring_polkit_ui_init_theme(void)
 		"box.polkit-card.radius = 10\n"
 		"box.polkit-card.padding = 24\n");
 	atom_theme_set(&theme);
+}
+
+static void show_guide(void *data)
+{
+	struct ring_polkit_ui *ui = data;
+	static const tam_tui_action_t rows[] = {
+		{"next", "Next or previous control", {"Tab", "Shift+Tab"}, 0},
+		{"use", "Send the password or press the button", {"Enter"}, 0},
+		{"cancel", "Refuse the request and close", {"Escape"}, 0},
+	};
+	atom_guide_open(ui->win, &(tam_guide_t){
+		.program = "tam-ring", .version = TAM_RING_VERSION,
+		.context = "Permission request",
+		.intro = "A program asks to do something that needs a password. "
+			"Check the message, then type the password or cancel.",
+		.extra = rows, .count = sizeof rows / sizeof rows[0],
+		.self_contained = true });
 }
 
 static bool absorb_scrim_press(atom_widget *hit, int x, int y, void *data)
@@ -141,6 +162,7 @@ struct ring_polkit_ui *ring_polkit_ui_open(
 
 	atom_on(ui->win, ATOM_CLOSE, on_window_close, ui);
 	atom_win_key(ui->win, 0, ATOM_KEY_ESC, on_cancel_action, ui);
+	atom_guide_bind(ui->win, show_guide, ui);
 
 	/* Full-screen centering wrapper holding the centered modal card. */
 	atom_widget *center = atom_box_add(ui->win, ATOM_VERTICAL);
